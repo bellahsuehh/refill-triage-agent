@@ -30,6 +30,11 @@ What changed for the three messages with different reasons:
 
 The AI used a lookup for 6 of the 20 messages, and it was always "see prescriptions." The other three lookups have not been used in a full run yet.
 
+## Known limitations
+
+- **Messages from family members** aren't handled yet. The agent assumes the patient wrote the message.
+- All patients and messages are made up, and nothing has been tested in a clinic.
+
 ## Run the tests
 
 To run the tests, install [uv](https://docs.astral.sh/uv/), then run `uv run pytest`. They use pretend AI replies, so they are free and need no API key.

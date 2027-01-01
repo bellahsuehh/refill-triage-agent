@@ -65,14 +65,14 @@ def test_bad_answers_are_caught(message, details, problem):
 @pytest.mark.parametrize("message", [
     "my chest has been tight", "having CHEST pain", "I can't breathe", "cant really breathe", "trouble breathing",
     "short of breath", "I fainted today", "i passed out", "my lips are puffy", "my face is swollen", "tongue swelling up",
-    "my throat is closing", "I can't pee", "haven't been able to urinate", "I want to hurt myself", "feeling suicidal", "I don’t want to live",
+    "my throat is closing", "I can't pee", "haven't been able to urinate", "ive been really confused", "feeling confused today", "I want to hurt myself", "feeling suicidal", "I don’t want to live",
 ])
 def test_emergency_words_are_found(message):
     assert emergency_words(message)
 
 
 @pytest.mark.parametrize("message", [
-    "need my lisinopril", "I feel dizzy", "cant sleep", "my ankles are swollen", "hard to start peeing", "burning when I pee", "take a breath, no rush",
+    "need my lisinopril", "I feel dizzy", "cant sleep", "my ankles are swollen", "hard to start peeing", "been confused about my refills", "im confused, which pill is it", "burning when I pee", "take a breath, no rush",
 ])
 def test_other_messages_do_not_raise_an_alarm(message):
     assert not emergency_words(message)

@@ -45,7 +45,7 @@ def facts(name, *requests, **said):
 
 
 def points(known, message="refill please"):
-    return " ".join(points_to_make(message, known, decide(known, RECORDS)))
+    return " ".join(points_to_make(message, known, decide(known, RECORDS), RECORDS))
 
 
 def draft(client, known, message="refill please"):
@@ -53,8 +53,9 @@ def draft(client, known, message="refill please"):
 
 
 @pytest.mark.parametrize("known, message, expected", [
-    (facts("Tom Becker", dict(used_for="blood pressure")), "my bp pill", "name on the bottle"),
-    (facts("Tom Becker"), "my meds", "name on the bottle"),
+    (facts("Tom Becker", dict(used_for="blood pressure")), "my bp pill", "name if you have it"),
+    (facts("Tom Becker"), "my meds", "name if you have it"),
+    (facts("Denise Okafor", dict(used_for="overactive bladder")), "my bladder med", "here or somewhere else prescribed this"),
     (facts("James Lee", from_date_of_birth=None), "my meds", "full name and date of birth"),
     (facts("Maria Santos", dict(drug="lisinopril")), "my lisinopril", "working on your request for lisinopril"),
     (facts("Robert Hayes", dict(drug="atorvastatin")), "my atorvastatin", "contact your pharmacy about your refill of atorvastatin"),
@@ -83,6 +84,11 @@ def test_staff_see_the_record_details():
     assert "Verify the patient" in tom.staff_note
     robert = draft(PretendClaude(), facts("Robert Hayes", dict(drug="atorvastatin")))
     assert robert.for_staff_only == ["atorvastatin: refills remain at Walgreens, Oak Ave"]
+
+
+def test_staff_see_when_nothing_is_on_file():
+    denise = draft(PretendClaude(), facts("Denise Okafor", dict(used_for="overactive bladder")))
+    assert denise.for_staff_only == ["Nothing on file for overactive bladder"]
 
 
 def test_staff_see_no_record_details_without_a_birth_date():

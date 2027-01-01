@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from refill_agent.reader import MODEL, cost_of, explain
 from refill_agent.records import Records
-from refill_agent.rules import Decision, MessageFacts, Result, find_prescriptions
+from refill_agent.rules import Decision, DrugRequest, MessageFacts, Result, find_prescriptions
 from refill_agent.verify import is_named
 
 MAX_DRAFT_TOKENS = 2000
@@ -67,7 +67,7 @@ def draft_reply(
 
     note = "Verify the patient, then check and edit this draft before using it."
     details = details_for_staff(facts, decision, records)
-    points = points_to_make(message, facts, decision)
+    points = points_to_make(message, facts, decision, records)
     standard = "Hi, " + " ".join(points)
 
     def use_standard(problem: str, cost: float = 0) -> Draft:
@@ -97,15 +97,15 @@ def draft_reply(
     return Draft(staff_note=note, for_staff_only=details, reply=reply, written_by="AI", cost=cost)
 
 
-def points_to_make(message: str, facts: MessageFacts, decision: Decision) -> list[str]:
-    """What the reply may say. It uses only what the patient wrote, never their record."""
+def points_to_make(message: str, facts: MessageFacts, decision: Decision, records: Records) -> list[str]:
+    """What the reply may say. It names only what the patient wrote, never what is on their record."""
     points = ["thank you for your message."]
     if decision.result == Result.INFO and any(reason.rule == "M1" for reason in decision.message_reasons):
         points.append("Please reply with your full name and date of birth so we can find your record.")
     if decision.result == Result.REVIEW and not facts.requests:
         points.append("Our team is reviewing your message.")
 
-    which = "Which medicine do you need? Please send the name on the bottle."
+    which = "Which medicine do you need? Please send the name if you have it. If not, that's okay."
     if decision.result == Result.INFO and not facts.requests:
         points.append(which)
     for request, medicine in zip(facts.requests, decision.medicines):
@@ -116,10 +116,20 @@ def points_to_make(message: str, facts: MessageFacts, decision: Decision) -> lis
                 points.append("If it is early, insurance might not cover it yet.")
         elif medicine.result == Result.INFO:
             if any(reason.rule == "M2" for reason in medicine.reasons):
-                points.append(which)
+                if nothing_on_file(request, facts, records):
+                    points.append("Has a doctor here or somewhere else prescribed this for you before?")
+                    points.append("If so, please tell us who, and the name of the medicine if you know it.")
+                else:
+                    points.append(which)
         else:
             points.append(f"Our team is working on your request for {named}.")
     return list(dict.fromkeys(points))  # no repeats
+
+
+def nothing_on_file(request: DrugRequest, facts: MessageFacts, records: Records) -> bool:
+    """True if we know the patient, they said what the medicine treats, and no prescription fits."""
+    patients = records.find_patients(facts.from_name, facts.from_date_of_birth)
+    return len(patients) == 1 and bool(request.used_for) and not find_prescriptions(request, patients[0])
 
 
 def details_for_staff(facts: MessageFacts, decision: Decision, records: Records) -> list[str]:
@@ -130,6 +140,8 @@ def details_for_staff(facts: MessageFacts, decision: Decision, records: Records)
     details = []
     for request, medicine in zip(facts.requests, decision.medicines):
         options = find_prescriptions(request, patients[0])
+        if nothing_on_file(request, facts, records) and not request.drug:
+            details.append(f"Nothing on file for {request.used_for}")
         if len(options) > 1:
             details.append("Could be: " + " or ".join(f"{item.drug} {item.strength}" for item in options))
         if medicine.result == Result.PHARMACY:

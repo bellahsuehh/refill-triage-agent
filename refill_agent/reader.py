@@ -37,8 +37,8 @@ class Symptom(BaseModel):
     quote: str = Field(description="The patient's exact words, copied from the message")
     emergency: bool = Field(
         description="True only for chest pain or tightness, trouble breathing, fainting, "
-        "a severe allergic reaction, thoughts of self-harm, or being unable to urinate at all. "
-        "False for any other symptom, including trouble starting to urinate or a weak stream."
+        "a severe allergic reaction, thoughts of self-harm, new confusion, or being unable to urinate at all. "
+        "Being confused about a prescription or instructions is not a symptom. False for any other symptom, including trouble starting to urinate or a weak stream."
     )
 
 
