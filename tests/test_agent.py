@@ -1,0 +1,154 @@
+"""Checks the lookups and the agent's limits with pretend replies, so these tests are free."""
+
+import json
+from datetime import date
+from pathlib import Path
+from types import SimpleNamespace
+
+import anthropic
+import httpx2
+import pytest
+
+from refill_agent.agent import MAX_LOOKUPS, investigate
+from refill_agent.reader import Reading
+from refill_agent.records import load_records
+from refill_agent.rules import decide
+from refill_agent.tools import TOOLS, Lookups
+
+RECORDS = load_records()
+DATA = Path(__file__).parent.parent / "data"
+
+
+def asks_for(*names, **inputs):
+    """A pretend reply where Claude asks for these lookups."""
+    blocks = [SimpleNamespace(type="tool_use", id=f"id{i}", name=name, input=inputs) for i, name in enumerate(names)]
+    return reply("tool_use", blocks)
+
+
+def answers(drug):
+    """A pretend reply where Claude fills in the form."""
+    medicine = dict(drug=drug, used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+    return reply("end_turn", [], Reading(medicines=[medicine], symptoms=[]))
+
+
+def reply(stop_reason, blocks, form=None):
+    usage = SimpleNamespace(input_tokens=1000, output_tokens=100)
+    return SimpleNamespace(stop_reason=stop_reason, content=blocks, parsed_output=form, usage=usage)
+
+
+class PretendClaude:
+    """Gives the prepared replies in order, and remembers what it was sent."""
+
+    def __init__(self, *replies):
+        self.replies, self.sent, self.messages = list(replies), [], self
+
+    def parse(self, **sent):
+        self.sent.append(sent | {"messages": list(sent["messages"])})
+        answer = self.replies.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def run(*replies, born=None):
+    client = PretendClaude(*replies)
+    return investigate(client, RECORDS, "refill xanax pls", "Aisha Rahman", born), client
+
+
+def test_lookup_answers_go_back_to_claude_and_are_recorded():
+    result, client = run(asks_for("look_up_drug_name", name="xanax"), asks_for("see_prescriptions"), answers("alprazolam"))
+    assert [lookup.tool for lookup in result.lookups] == ["look_up_drug_name", "see_prescriptions"]
+    assert "alprazolam" in client.sent[1]["messages"][-1]["content"][0]["content"]
+    assert client.sent[1]["messages"][-1]["content"][0]["tool_use_id"] == "id0"
+    assert result.cost == pytest.approx(3 * 0.006)
+    assert decide(result.facts, RECORDS).rules == ["C2"]
+
+
+@pytest.mark.parametrize("born", ["1985-12-02", date(1985, 12, 2)])
+def test_birth_date_as_text_or_date_finds_the_patient(born):
+    result, _ = run(asks_for("find_patient"), answers("alprazolam"), born=born)
+    assert json.loads(result.lookups[0].found) == {"patients_matched": 1}
+
+
+def test_six_lookups_are_allowed():
+    result, _ = run(*[asks_for("see_prescriptions")] * MAX_LOOKUPS, answers("alprazolam"))
+    assert MAX_LOOKUPS == 6
+    assert result.problem is None
+    assert len(result.lookups) == 6
+
+
+@pytest.mark.parametrize("replies", [
+    [asks_for("see_prescriptions")] * 7,
+    [asks_for(*["see_prescriptions"] * 7)],
+    [asks_for(*["see_prescriptions"] * 4), asks_for(*["see_prescriptions"] * 3)],
+])
+def test_a_seventh_lookup_goes_to_a_person(replies):
+    result, _ = run(*replies)
+    assert len(result.lookups) <= 6
+    assert "more than 6" in result.problem
+    assert "C9" in decide(result.facts, RECORDS).rules
+
+
+@pytest.mark.parametrize("bad", [asks_for("delete_patient"), asks_for("find_patient", name="Maria Santos"), asks_for("look_up_drug_name")])
+def test_a_wrong_lookup_gets_an_error_not_a_crash(bad):
+    result, client = run(bad, answers("alprazolam"))
+    assert client.sent[1]["messages"][-1]["content"][0]["is_error"]
+    assert len(result.lookups) == 1
+
+
+@pytest.mark.parametrize("failure", [
+    anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.test")),
+    reply("max_tokens", []),
+    reply("refusal", []),
+    reply("tool_use", []),
+])
+def test_a_failure_halfway_goes_to_a_person(failure):
+    result, _ = run(asks_for("see_prescriptions"), failure)
+    assert result.problem
+    assert result.cost >= 0.006
+    assert decide(result.facts, RECORDS).result == "review"
+
+
+def test_name_is_not_sent_to_claude():
+    _, client = run(asks_for("find_patient", "see_prescriptions", "see_past_requests"), answers("alprazolam"))
+    assert "Aisha" not in str(client.sent) and "Rahman" not in str(client.sent)
+
+
+# --- The lookups themselves ---
+
+
+def look(tool, sender="Aisha Rahman", **inputs):
+    return json.loads(Lookups(RECORDS, sender, None).run(tool, inputs))
+
+
+def test_lookups_show_only_the_sender():
+    assert look("find_patient") == {"patients_matched": 1}
+    assert [item["drug"] for item in look("see_prescriptions")] == ["alprazolam"]
+    assert [item["drug"] for item in look("see_past_requests")] == ["alprazolam"]
+
+
+@pytest.mark.parametrize("sender, count", [("James Lee", 2), ("Sam Rivera", 0)])
+@pytest.mark.parametrize("tool", ["see_prescriptions", "see_past_requests"])
+def test_no_record_opens_unless_exactly_one_patient_matches(tool, sender, count):
+    assert look(tool, sender=sender)["problem"].startswith(f"{count} patients")
+
+
+@pytest.mark.parametrize("name", ["Xanax", "xanax ", "ALPRAZOLAM"])
+def test_drug_names_are_found(name):
+    assert look("look_up_drug_name", name=name)["generic"] == "alprazolam"
+
+
+def test_unknown_drug_name_says_so():
+    assert "problem" in look("look_up_drug_name", name="madeupinol")
+
+
+def test_every_described_lookup_exists():
+    assert {tool["name"] for tool in TOOLS} == set(Lookups(RECORDS, "Aisha Rahman", None).tools)
+
+
+def test_fake_lookup_data_matches_the_patients():
+    known = {(p.patient_id, rx.drug, rx.strength) for p in RECORDS.patients for rx in p.prescriptions}
+    past = json.loads((DATA / "past_requests.json").read_text())
+    assert {(r["patient_id"], r["drug"], r["strength"]) for r in past} <= known
+    generics = {drug["generic"] for drug in json.loads((DATA / "drug_names.json").read_text())}
+    assert {drug for _, drug, _ in known} <= generics

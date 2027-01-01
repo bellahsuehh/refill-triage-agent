@@ -1,0 +1,16 @@
+[
+  {"brand": "Xanax", "generic": "alprazolam", "used_for": "anxiety"},
+  {"brand": "Lipitor", "generic": "atorvastatin", "used_for": "cholesterol"},
+  {"brand": "Zestril", "generic": "lisinopril", "used_for": "blood pressure"},
+  {"brand": "Norvasc", "generic": "amlodipine", "used_for": "blood pressure"},
+  {"brand": "Cozaar", "generic": "losartan", "used_for": "blood pressure"},
+  {"brand": "Glucophage", "generic": "metformin", "used_for": "diabetes"},
+  {"brand": "Ozempic", "generic": "semaglutide", "used_for": "diabetes"},
+  {"brand": "Ritalin", "generic": "methylphenidate", "used_for": "ADHD"},
+  {"brand": "Synthroid", "generic": "levothyroxine", "used_for": "thyroid"},
+  {"brand": "Singulair", "generic": "montelukast", "used_for": "allergies"},
+  {"brand": "Coumadin", "generic": "warfarin", "used_for": "blood clots"},
+  {"brand": "Flomax", "generic": "tamsulosin", "used_for": "enlarged prostate"},
+  {"brand": "Proscar", "generic": "finasteride", "used_for": "enlarged prostate"},
+  {"brand": "Ditropan", "generic": "oxybutynin", "used_for": "overactive bladder"}
+]

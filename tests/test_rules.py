@@ -50,7 +50,7 @@ FACTS = {
     "M13": dict(requests=[treats("allergies")]),
     "M14": dict(requests=[drug("losartan"), drug("levothyroxine")]),
     "M15": dict(requests=[drug("amlodipine", says_out=True)]),
-    "M16": dict(requests=[drug("atorvastatin")], emergency_symptom=True),
+    "M16": dict(requests=[drug("atorvastatin")], emergency_symptom=True, other_symptom=True),
     "M17": dict(requests=[drug("levothyroxine", wants_change=True)]),
     "M18": dict(requests=[drug("lisinopril", not_working=True)]),
     "M19": dict(requests=[drug("ozempic")]),

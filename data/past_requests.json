@@ -1,0 +1,7 @@
+[
+  {"patient_id": "P01", "date": "2026-09-20", "drug": "lisinopril", "strength": "10 mg", "pharmacy": "CVS, Main St"},
+  {"patient_id": "P05", "date": "2026-11-17", "drug": "alprazolam", "strength": "0.5 mg", "pharmacy": "Walgreens, Oak Ave"},
+  {"patient_id": "P07", "date": "2026-09-17", "drug": "levothyroxine", "strength": "50 mcg", "pharmacy": "Rite Aid, 5th St"},
+  {"patient_id": "P14", "date": "2026-11-21", "drug": "losartan", "strength": "50 mg", "pharmacy": "Rite Aid, 5th St"},
+  {"patient_id": "P14", "date": "2026-11-22", "drug": "levothyroxine", "strength": "75 mcg", "pharmacy": "Rite Aid, 5th St"}
+]

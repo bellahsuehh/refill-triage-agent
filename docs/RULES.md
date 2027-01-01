@@ -47,7 +47,7 @@ Each medicine gets its own result. Check every rule. If more than one result app
 
 | Rule | When it applies |
 |---|---|
-| **C1** Other symptom | Any symptom or side effect that is not in U1 |
+| **C1** Other symptom | Any symptom or side effect that is not in U1, such as dizziness or trouble sleeping |
 | **C2** Controlled drug | The drug is a controlled drug, whatever the refill count |
 | **C3** Too early, needs a renewal | More than **7** days left, and no valid refills remain |
 | **C4** Overdue appointment | The last appointment was more than **12 months** ago |
@@ -56,7 +56,7 @@ Each medicine gets its own result. Check every rule. If more than one result app
 | **C7** Not on the active list | The drug or dose is clear, but it isn't an active prescription for this patient |
 | **C8** Change requested | The patient wants a different dose or drug |
 | **C9** System problem | The AI failed, reached its limit of 6 lookups, still had a mismatch after one retry, or the patient's record is missing something a rule needs |
-| **C10** Not working | The patient says the medicine isn't working |
+| **C10** Not working | The patient says the medicine isn't working, or that their numbers are still high. A high reading is not counted as a symptom |
 
 ### Needs more info
 

@@ -55,7 +55,9 @@ class RequestedMedicine(BaseModel):
     )
     says_out: bool = Field(description="True if the patient says they have none left. Running low is not out.")
     wants_change: bool = Field(description="True if the patient asks for a different dose or a different medicine.")
-    not_working: bool = Field(description="True if the patient says this medicine is not working.")
+    not_working: bool = Field(
+        description="True if the patient says this medicine is not working, or that their numbers are still high."
+    )
 
 
 class Reading(BaseModel):
@@ -65,7 +67,8 @@ class Reading(BaseModel):
         description="Each medicine the patient wants refilled. Empty if they do not say which, such as 'my meds'."
     )
     symptoms: list[Symptom] = Field(
-        description="Every symptom or side effect the patient says they have. Empty if there are none."
+        description="Every symptom or side effect the patient says they have. Empty if there are none. "
+        "A measurement, such as a high blood pressure reading, is not a symptom."
     )
 
 
@@ -87,37 +90,53 @@ def make_client() -> anthropic.Anthropic:
 def read_message(
     client: anthropic.Anthropic, message: str, from_name: str, from_date_of_birth: date | None = None
 ) -> ReadResult:
-    """Read one message. The patient's name and birth date are not sent to Claude."""
-
-    def send_to_a_person(problem: str, cost: float = 0) -> ReadResult:
-        facts = MessageFacts(from_name=from_name, from_date_of_birth=from_date_of_birth, system_problem=True)
-        return ReadResult(facts=facts, problem=problem, cost=cost)
-
+    """Read one message without any lookups. agent.py does the same job with lookups."""
     try:
         response = client.messages.parse(
             model=MODEL,
             max_tokens=MAX_OUTPUT_TOKENS,
             system=INSTRUCTIONS,
-            messages=[{"role": "user", "content": f"<message>\n{message}\n</message>"}],
+            messages=[{"role": "user", "content": wrap(message)}],
             output_format=Reading,
         )
-    except anthropic.AuthenticationError:
-        return send_to_a_person("Claude did not accept the API key")
-    except anthropic.APIConnectionError:
-        return send_to_a_person("Could not reach Claude")
-    except anthropic.APIStatusError as error:
-        return send_to_a_person(f"Claude returned an error ({error.status_code})")
-    except ValidationError:
-        return send_to_a_person("Claude's answer did not fit the form")
+    except (anthropic.APIError, ValidationError) as error:
+        return send_to_a_person(explain(error), from_name, from_date_of_birth)
 
-    cost = (
+    cost = cost_of(response)
+    if response.stop_reason != "end_turn" or response.parsed_output is None:
+        problem = f"Claude did not finish its answer ({response.stop_reason})"
+        return send_to_a_person(problem, from_name, from_date_of_birth, cost)
+    return fill_in_facts(response.parsed_output, from_name, from_date_of_birth, cost)
+
+
+def wrap(message: str) -> str:
+    """What Claude is sent. The sender's name and birth date are left out."""
+    return f"<message>\n{message}\n</message>"
+
+
+def cost_of(response) -> float:
+    return (
         response.usage.input_tokens * DOLLARS_PER_INPUT_TOKEN
         + response.usage.output_tokens * DOLLARS_PER_OUTPUT_TOKEN
     )
-    reading = response.parsed_output
-    if response.stop_reason != "end_turn" or reading is None:
-        return send_to_a_person(f"Claude did not finish its answer ({response.stop_reason})", cost)
 
+
+def explain(error: Exception) -> str:
+    if isinstance(error, anthropic.AuthenticationError):
+        return "Claude did not accept the API key"
+    if isinstance(error, anthropic.APIConnectionError):
+        return "Could not reach Claude"
+    if isinstance(error, anthropic.APIStatusError):
+        return f"Claude returned an error ({error.status_code})"
+    return "Claude's answer did not fit the form"
+
+
+def send_to_a_person(problem: str, from_name: str, from_date_of_birth: date | None, cost: float = 0) -> ReadResult:
+    facts = MessageFacts(from_name=from_name, from_date_of_birth=from_date_of_birth, system_problem=True)
+    return ReadResult(facts=facts, problem=problem, cost=cost)
+
+
+def fill_in_facts(reading: Reading, from_name: str, from_date_of_birth: date | None, cost: float) -> ReadResult:
     facts = MessageFacts(
         from_name=from_name,
         from_date_of_birth=from_date_of_birth,

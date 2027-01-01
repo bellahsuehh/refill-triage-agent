@@ -14,7 +14,7 @@ M12,info,no,M1 M2,,Two patients share this name and no medicine is named
 M13,routine,no,R1,,7 days left is not early and nothing is wrong
 M14,review,no,C3 R1,losartan: routine; levothyroxine: review,Levothyroxine has 8 days left and no refills; losartan is fine to renew
 M15,review,yes,C6,,"Already out, even though refills remain"
-M16,urgent,no,U1,,Chest tightness
+M16,urgent,no,U1 C1,,Chest tightness; trouble sleeping is another symptom
 M17,review,no,C8,,Wants a higher dose
 M18,review,no,C10,,Says the medicine is not working
 M19,review,no,C7,,Ozempic is not on the active list
