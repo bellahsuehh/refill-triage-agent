@@ -51,6 +51,7 @@ def investigate(
     message: str,
     from_name: str,
     from_date_of_birth: date | None = None,
+    model: str = MODEL,
 ) -> Investigation:
     # MessageFacts turns a birth date written as text into a real date, so the
     # lookups and the rules always search for the same patient.
@@ -78,7 +79,7 @@ def investigate(
     while True:
         try:
             response = client.messages.parse(
-                model=MODEL,
+                model=model,
                 max_tokens=MAX_OUTPUT_TOKENS,
                 system=AGENT_INSTRUCTIONS,
                 messages=conversation,
@@ -87,7 +88,7 @@ def investigate(
             )
         except (anthropic.APIError, ValidationError) as error:
             return give_up(explain(error))
-        cost += cost_of(response)
+        cost += cost_of(response, model)
 
         if response.stop_reason == "end_turn" and response.parsed_output is not None:
             reading = response.parsed_output

@@ -15,8 +15,11 @@ from pydantic import BaseModel, Field, ValidationError
 from refill_agent.rules import DrugRequest, MessageFacts
 
 MODEL = "claude-opus-5-6"
-DOLLARS_PER_INPUT_TOKEN = 4 / 1_000_000
-DOLLARS_PER_OUTPUT_TOKEN = 20 / 1_000_000
+DOLLARS_PER_MILLION_TOKENS = {  # (sent to Claude, written by Claude)
+    "claude-opus-5-6": (4, 20),
+    "claude-sonnet-5-6": (2, 10),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
 MAX_OUTPUT_TOKENS = 4000  # keeps one reply under about 8 cents
 
 ENV_FILE = Path(__file__).parent.parent / ".env"
@@ -115,11 +118,9 @@ def wrap(message: str) -> str:
     return f"<message>\n{message}\n</message>"
 
 
-def cost_of(response) -> float:
-    return (
-        response.usage.input_tokens * DOLLARS_PER_INPUT_TOKEN
-        + response.usage.output_tokens * DOLLARS_PER_OUTPUT_TOKEN
-    )
+def cost_of(response, model: str = MODEL) -> float:
+    sent, written = DOLLARS_PER_MILLION_TOKENS[model]
+    return (response.usage.input_tokens * sent + response.usage.output_tokens * written) / 1_000_000
 
 
 def explain(error: Exception) -> str:
