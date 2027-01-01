@@ -87,4 +87,4 @@ class Lookups:
         return {"problem": "Not in our list of drug names"}
 
     def no_single_match(self) -> dict:
-        return {"problem": f"{len(self.matches)} patients match the sender's details, so no record can be opened"}
+        return {"problem": f"{len(self.matches)} patients match the sender's full name and birth date, so no record can be opened"}

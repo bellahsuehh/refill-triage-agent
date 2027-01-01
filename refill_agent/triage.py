@@ -103,6 +103,8 @@ def main() -> None:
         why = "; ".join(f"{reason.text} ({reason.rule})" for reason in medicine.reasons)
         print(f"  - {medicine.medicine}: {medicine.result}. {why}")
     print(f"Staff:    {result.draft.staff_note}")
+    for detail in result.draft.for_staff_only:
+        print(f"Staff only: {detail}")
     if result.draft.reply:
         print(f"Draft ({result.draft.written_by}): {result.draft.reply}")
     print(f"{result.seconds} seconds, ${result.cost:.4f}")

@@ -83,7 +83,7 @@ def test_practice_message(message_id):
 # --- Exact cut-offs, using one made-up patient we can adjust ---
 
 
-def run(days_left=5, last_appointment=date(2026, 8, 1), request=None, message=None, **changes):
+def run(born=date(1980, 1, 1), days_left=5, last_appointment=date(2026, 8, 1), request=None, message=None, **changes):
     """Decide for a routine patient, with only the named details changed."""
     details = dict(
         drug="lisinopril", strength="10 mg", used_for="blood pressure", controlled=False,
@@ -95,7 +95,7 @@ def run(days_left=5, last_appointment=date(2026, 8, 1), request=None, message=No
         last_appointment=last_appointment, pharmacy="CVS",
         prescriptions=[Prescription(**(details | changes))],
     )
-    facts = MessageFacts(from_name="Test Person", requests=[request or drug("lisinopril")], **(message or {}))
+    facts = MessageFacts(from_name="Test Person", from_date_of_birth=born, requests=[request or drug("lisinopril")], **(message or {}))
     return decide(facts, Records(today=TODAY, patients=[patient]))
 
 
@@ -171,6 +171,17 @@ def test_urgent_wins_and_keeps_the_other_reasons():
     assert decision.rules == ["C2", "U1"]
 
 
+@pytest.mark.parametrize("born", [None, date(1980, 1, 2)])
+def test_name_and_birth_date_must_both_match(born):
+    decision = run(born=born)
+    assert decision.result == "info"
+    assert decision.rules == ["M1"]
+
+
+def test_an_emergency_is_urgent_without_a_birth_date():
+    assert run(born=None, message=dict(emergency_symptom=True)).result == "urgent"
+
+
 # --- Two medicines in one message: each gets its own result ---
 
 
@@ -191,7 +202,7 @@ def run_two(first=None, second=None, says=None, last_appointment=date(2026, 8, 1
         ],
     )
     requests = [drug("losartan", **(says or {})), drug("levothyroxine")]
-    decision = decide(MessageFacts(from_name=name, requests=requests, **message), Records(today=TODAY, patients=[patient]))
+    decision = decide(MessageFacts(from_name=name, from_date_of_birth=date(1980, 1, 1), requests=requests, **message), Records(today=TODAY, patients=[patient]))
     return decision, [medicine.result for medicine in decision.medicines]
 
 

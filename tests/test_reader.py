@@ -16,6 +16,7 @@ from refill_agent.reader import Reading, read_message
 from refill_agent.records import load_records
 from refill_agent.rules import decide
 
+MARIA_BORN = next(p.date_of_birth for p in load_records().patients if p.name == "Maria Santos")
 REQUEST = httpx2.Request("POST", "https://example.test")
 LISINOPRIL = dict(drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
 
@@ -43,7 +44,7 @@ def reading(symptoms=(), **medicine):
 
 
 def read(client):
-    return read_message(client, "refill my lisinopril", "Maria Santos")
+    return read_message(client, "refill my lisinopril", "Maria Santos", MARIA_BORN)
 
 
 def bad_form():

@@ -62,7 +62,7 @@ Each medicine gets its own result. Check every rule. If more than one result app
 
 | Rule | When it applies |
 |---|---|
-| **M1** Patient unclear | The details don't match exactly one patient |
+| **M1** Patient unclear | The full name and date of birth don't both match exactly one patient, or one is missing |
 | **M2** Drug unclear | No drug is named, or it could mean more than one of their prescriptions |
 
 ### Routine renewal
@@ -90,6 +90,7 @@ Each medicine gets its own result. Check every rule. If more than one result app
 ## Draft replies
 
 - **Urgent messages get no draft.** Staff see "Call this patient now."
+- **Drafts never include anything from the patient's record,** such as a medicine or pharmacy the patient didn't mention. A matching name and birth date is not proof of who sent the message. Staff see those details separately and verify the patient first.
 - **Drafts never give medical advice** or promise a refill, an approval or a time.
 - **Staff check and edit every draft.** The system never sends anything.
 

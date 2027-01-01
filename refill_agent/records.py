@@ -66,12 +66,12 @@ class Records(BaseModel):
     patients: list[Patient]
 
     def find_patients(self, name: str, date_of_birth: date | None) -> list[Patient]:
-        """Every patient who fits. The rules need exactly one."""
+        """Every patient whose full name and birth date both match. No birth date, no match."""
         return [
             patient
             for patient in self.patients
             if patient.name.lower() == name.strip().lower()
-            and (date_of_birth is None or patient.date_of_birth == date_of_birth)
+            and patient.date_of_birth == date_of_birth
         ]
 
 

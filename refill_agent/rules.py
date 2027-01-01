@@ -94,7 +94,9 @@ def decide(facts: MessageFacts, records: Records) -> Decision:
     patients = records.find_patients(facts.from_name, facts.from_date_of_birth)
     patient = patients[0] if len(patients) == 1 else None
     if patient is None:
-        message_reasons.append(Reason(rule="M1", text=f"{len(patients)} patients match these details"))
+        missing = facts.from_date_of_birth is None
+        text = "No birth date was given" if missing else f"{len(patients)} patients match this name and birth date"
+        message_reasons.append(Reason(rule="M1", text=text))
     else:
         message_reasons += check_appointment(patient, records.today)
 

@@ -50,7 +50,7 @@ class PretendClaude:
         return answer
 
 
-def run(*replies, born=None, message="refill xanax pls", name="Aisha Rahman"):
+def run(*replies, born=date(1985, 12, 2), message="refill xanax pls", name="Aisha Rahman"):
     client = PretendClaude(*replies)
     return investigate(client, RECORDS, message, name, born), client
 
@@ -155,8 +155,8 @@ def test_an_emergency_claude_saw_still_counts_if_its_quote_fails_the_check():
 # --- The lookups themselves ---
 
 
-def look(tool, sender="Aisha Rahman", **inputs):
-    return json.loads(Lookups(RECORDS, sender, None).run(tool, inputs))
+def look(tool, sender="Aisha Rahman", born=date(1985, 12, 2), **inputs):
+    return json.loads(Lookups(RECORDS, sender, born).run(tool, inputs))
 
 
 def test_lookups_show_only_the_sender():
@@ -165,10 +165,19 @@ def test_lookups_show_only_the_sender():
     assert [item["drug"] for item in look("see_past_requests")] == ["alprazolam"]
 
 
-@pytest.mark.parametrize("sender, count", [("James Lee", 2), ("Sam Rivera", 0)])
+@pytest.mark.parametrize("sender, born", [
+    ("Aisha Rahman", None), ("Aisha Rahman", date(1985, 12, 3)), ("Sam Rivera", date(1985, 12, 2)),
+])
 @pytest.mark.parametrize("tool", ["see_prescriptions", "see_past_requests"])
-def test_no_record_opens_unless_exactly_one_patient_matches(tool, sender, count):
-    assert look(tool, sender=sender)["problem"].startswith(f"{count} patients")
+def test_no_record_opens_unless_name_and_birth_date_match(tool, sender, born):
+    assert look(tool, sender=sender, born=born)["problem"].startswith("0 patients")
+
+
+def test_no_record_opens_if_two_patients_share_a_name_and_birth_date():
+    aisha = next(p for p in RECORDS.patients if p.name == "Aisha Rahman")
+    twins = RECORDS.model_copy(update={"patients": [aisha, aisha]})
+    found = json.loads(Lookups(twins, aisha.name, aisha.date_of_birth).run("see_prescriptions", {}))
+    assert found["problem"].startswith("2 patients")
 
 
 @pytest.mark.parametrize("name", ["Xanax", "xanax ", "ALPRAZOLAM"])

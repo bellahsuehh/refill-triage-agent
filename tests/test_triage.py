@@ -36,40 +36,58 @@ class PretendClaude:
         )
 
 
+BORN = {patient.name: patient.date_of_birth for patient in RECORDS.patients}
+
+
 def facts(name, *requests, **said):
+    said = {"from_date_of_birth": BORN[name]} | said
     return MessageFacts(from_name=name, requests=[DrugRequest(**request) for request in requests], **said)
 
 
-def points(known):
-    return " ".join(points_to_make(known, decide(known, RECORDS), RECORDS))
+def points(known, message="refill please"):
+    return " ".join(points_to_make(message, known, decide(known, RECORDS)))
 
 
 def draft(client, known, message="refill please"):
     return draft_reply(client, RECORDS, message, known, decide(known, RECORDS))
 
 
-@pytest.mark.parametrize("known, expected", [
-    (facts("Tom Becker", dict(used_for="blood pressure")), "amlodipine, losartan, or both"),
-    (facts("James Lee"), "full name and date of birth"),
-    (facts("Maria Santos", dict(drug="lisinopril")), "needs a clinician's approval"),
-    (facts("Robert Hayes", dict(drug="atorvastatin")), "contact your pharmacy, Walgreens"),
-    (facts("Carlos Mendez", dict(drug="montelukast")), "insurance might not cover"),
-    (facts("Aisha Rahman", dict(drug="alprazolam")), "reviewing your request for alprazolam"),
-    (facts("Tom Becker"), "Which medicine do you need?"),
+@pytest.mark.parametrize("known, message, expected", [
+    (facts("Tom Becker", dict(used_for="blood pressure")), "my bp pill", "name on the bottle"),
+    (facts("Tom Becker"), "my meds", "name on the bottle"),
+    (facts("James Lee", from_date_of_birth=None), "my meds", "full name and date of birth"),
+    (facts("Maria Santos", dict(drug="lisinopril")), "my lisinopril", "working on your request for lisinopril"),
+    (facts("Robert Hayes", dict(drug="atorvastatin")), "my atorvastatin", "contact your pharmacy about your refill of atorvastatin"),
+    (facts("Carlos Mendez", dict(drug="montelukast")), "my montelukast", "insurance might not cover"),
 ])
-def test_points_fit_the_result(known, expected):
-    assert expected in points(known)
+def test_points_fit_the_result(known, message, expected):
+    assert expected in points(known, message)
 
 
-def test_each_medicine_gets_its_own_point():
-    both = points(facts("Fatima Yusuf", dict(drug="losartan"), dict(drug="levothyroxine")))
-    assert "losartan needs a clinician's approval" in both
-    assert "reviewing your request for levothyroxine" in both
+@pytest.mark.parametrize("known, secrets", [
+    (facts("Tom Becker", dict(used_for="blood pressure")), ["amlodipine", "losartan"]),
+    (facts("Linda Park", dict(drug="levothyroxine")), ["levothyroxine"]),
+    (facts("Robert Hayes", dict(drug="atorvastatin")), ["atorvastatin", "Walgreens", "remain"]),
+])
+def test_record_details_never_reach_the_draft(known, secrets):
+    client = PretendClaude()
+    result = draft(client, known, message="my usual pill")
+    for secret in secrets:
+        assert secret not in str(client.sent)
+        assert secret not in result.reply
 
 
-def test_no_record_details_when_the_patient_is_unclear():
-    text = points(facts("James Lee", dict(used_for="diabetes")))
-    assert "metformin" not in text and "CVS" not in text
+def test_staff_see_the_record_details():
+    tom = draft(PretendClaude(), facts("Tom Becker", dict(used_for="blood pressure")))
+    assert tom.for_staff_only == ["Could be: amlodipine 5 mg or losartan 50 mg"]
+    assert "Verify the patient" in tom.staff_note
+    robert = draft(PretendClaude(), facts("Robert Hayes", dict(drug="atorvastatin")))
+    assert robert.for_staff_only == ["atorvastatin: refills remain at Walgreens, Oak Ave"]
+
+
+def test_staff_see_no_record_details_without_a_birth_date():
+    unclear = facts("Tom Becker", dict(used_for="blood pressure"), from_date_of_birth=None)
+    assert draft(PretendClaude(), unclear).for_staff_only == []
 
 
 @pytest.mark.parametrize("known, note", [
@@ -106,16 +124,16 @@ def test_unsafe_or_failed_drafts_use_standard_wording(client):
     result = draft(client, facts("Aisha Rahman", dict(drug="alprazolam")))
     assert result.written_by == "standard wording"
     assert result.problem
-    assert result.reply == "Hi, thank you for your message. Our team is reviewing your request for alprazolam."
+    assert result.reply == "Hi, thank you for your message. Our team is working on your request for your medicine."
 
 
 def test_all_standard_wording_passes_its_own_safety_check():
-    for name, requests in [
-        ("Tom Becker", [dict(used_for="blood pressure")]), ("James Lee", []), ("Maria Santos", [dict(drug="lisinopril")]),
-        ("Carlos Mendez", [dict(drug="montelukast")]), ("Aisha Rahman", [dict(drug="alprazolam")]),
+    for name, requests, message in [
+        ("Tom Becker", [dict(used_for="blood pressure")], "my bp pill"), ("James Lee", [], "my meds"),
+        ("Maria Santos", [dict(drug="lisinopril")], "lisinopril"), ("Carlos Mendez", [dict(drug="montelukast")], "montelukast"),
+        ("Aisha Rahman", [dict(drug="alprazolam")], "xanax"),
     ]:
-        text = points(facts(name, *requests))
-        assert unsafe(text, allowed=text) is None
+        assert unsafe(points(facts(name, *requests), message), message) is None
 
 
 def test_the_log_records_the_run_without_the_name(tmp_path):
@@ -123,7 +141,7 @@ def test_the_log_records_the_run_without_the_name(tmp_path):
     client = PretendClaude(form=Reading(medicines=[medicine], symptoms=[]))
     log = tmp_path / "logs" / "activity.jsonl"
     for _ in range(2):
-        triage(client, RECORDS, "M01", "refill my lisinopril", "Maria Santos", log_file=log)
+        triage(client, RECORDS, "M01", "refill my lisinopril", "Maria Santos", BORN["Maria Santos"], log_file=log)
     lines = log.read_text().splitlines()
     entry = json.loads(lines[0])
     assert len(lines) == 2
