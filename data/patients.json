@@ -1,0 +1,349 @@
+{
+  "note": "All patients are made up. 'today' is a pretend date so answers never change.",
+  "today": "2026-12-15",
+  "patients": [
+    {
+      "patient_id": "P01",
+      "name": "Maria Santos",
+      "date_of_birth": "1968-04-12",
+      "last_appointment": "2026-08-10",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "lisinopril",
+          "strength": "10 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-21",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P02",
+      "name": "Robert Hayes",
+      "date_of_birth": "1959-09-30",
+      "last_appointment": "2026-06-22",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "atorvastatin",
+          "strength": "20 mg",
+          "used_for": "cholesterol",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-21",
+          "days_supplied": 30,
+          "refills_left": 2,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P03",
+      "name": "Denise Okafor",
+      "date_of_birth": "1971-01-17",
+      "last_appointment": "2026-09-14",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "metformin",
+          "strength": "500 mg",
+          "used_for": "diabetes",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-19",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P04",
+      "name": "Tom Becker",
+      "date_of_birth": "1963-07-05",
+      "last_appointment": "2026-07-28",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "amlodipine",
+          "strength": "5 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-18",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        },
+        {
+          "drug": "losartan",
+          "strength": "50 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-18",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P05",
+      "name": "Aisha Rahman",
+      "date_of_birth": "1985-12-02",
+      "last_appointment": "2026-11-03",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "alprazolam",
+          "strength": "0.5 mg",
+          "used_for": "anxiety",
+          "controlled": true,
+          "schedule": "IV",
+          "last_filled": "2026-11-18",
+          "days_supplied": 30,
+          "refills_left": 1,
+          "expires": "2027-03-01",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P06",
+      "name": "Kevin Doyle",
+      "date_of_birth": "1994-05-23",
+      "last_appointment": "2026-10-19",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "methylphenidate",
+          "strength": "20 mg",
+          "used_for": "ADHD",
+          "controlled": true,
+          "schedule": "II",
+          "last_filled": "2026-11-18",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P07",
+      "name": "Linda Park",
+      "date_of_birth": "1966-02-08",
+      "last_appointment": "2026-05-11",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "levothyroxine",
+          "strength": "50 mcg",
+          "used_for": "thyroid",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-18",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P08",
+      "name": "Carlos Mendez",
+      "date_of_birth": "1988-08-19",
+      "last_appointment": "2026-04-27",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "montelukast",
+          "strength": "10 mg",
+          "used_for": "allergies",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-10-26",
+          "days_supplied": 90,
+          "refills_left": 3,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P09",
+      "name": "Priya Nair",
+      "date_of_birth": "1979-10-11",
+      "last_appointment": "2026-09-02",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "atorvastatin",
+          "strength": "40 mg",
+          "used_for": "cholesterol",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-10-21",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P10",
+      "name": "George Whitfield",
+      "date_of_birth": "1951-03-26",
+      "last_appointment": "2025-10-01",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "lisinopril",
+          "strength": "20 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-20",
+          "days_supplied": 30,
+          "refills_left": 1,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P11",
+      "name": "Helen Kowalski",
+      "date_of_birth": "1947-06-14",
+      "last_appointment": "2026-08-31",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "warfarin",
+          "strength": "5 mg",
+          "used_for": "blood clots",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-21",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": {
+            "name": "INR",
+            "required_within_days": 30,
+            "last_done": "2026-10-02"
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "P12",
+      "name": "James Lee",
+      "date_of_birth": "1975-03-08",
+      "last_appointment": "2026-07-07",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "metformin",
+          "strength": "1000 mg",
+          "used_for": "diabetes",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-19",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P13",
+      "name": "James Lee",
+      "date_of_birth": "1990-11-21",
+      "last_appointment": "2026-03-16",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "montelukast",
+          "strength": "10 mg",
+          "used_for": "allergies",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-22",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P14",
+      "name": "Fatima Yusuf",
+      "date_of_birth": "1973-09-09",
+      "last_appointment": "2026-10-05",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "losartan",
+          "strength": "50 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-22",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        },
+        {
+          "drug": "levothyroxine",
+          "strength": "75 mcg",
+          "used_for": "thyroid",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-23",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P15",
+      "name": "Walter Grimes",
+      "date_of_birth": "1956-11-30",
+      "last_appointment": "2026-06-08",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "amlodipine",
+          "strength": "10 mg",
+          "used_for": "blood pressure",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-15",
+          "days_supplied": 30,
+          "refills_left": 2,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    }
+  ]
+}
