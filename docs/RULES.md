@@ -1,4 +1,4 @@
-# Refill rules (draft 3)
+# Refill rules (draft 4)
 
 > **Made-up rules for a demo, not medical guidance.** No clinician has reviewed them. All patients in this project are fake.
 
@@ -14,15 +14,26 @@ These rules decide where each refill message goes. The AI only reads the message
 
 ## The five results
 
-Check every rule. If more than one result applies, use the one highest on this list, but show all the reasons.
+Each medicine gets its own result. Check every rule. If more than one result applies to a medicine, use the one highest on this list, but show all the reasons.
 
 | Order | Result | Meaning |
 |---|---|---|
 | 1 | **Urgent** | Possible emergency. Staff see it first. |
 | 2 | **Needs clinician review** | A clinician must look before anything happens. |
 | 3 | **Needs more info** | We can't tell who, which drug, or which dose. |
-| 4 | **Pharmacy can handle it** | Valid refills remain. |
-| 5 | **Routine renewal** | It needs a renewal and every check passed. A clinician still approves it, but no in-depth review is needed. |
+| 4 | **Routine renewal** | It needs a renewal and every check passed. A clinician still approves it, but no in-depth review is needed. |
+| 5 | **Pharmacy can handle it** | Valid refills remain. |
+
+## When a message asks for more than one medicine
+
+- **Each medicine gets its own result.** One can go to the pharmacy while another needs a renewal.
+- **The message stays one item in the staff list,** placed by its most serious result. Staff see a line for each medicine.
+- **Some problems hold every medicine in the message,** because they are about the patient or the whole message:
+  - an emergency symptom (U1) or any other symptom (C1)
+  - an overdue appointment (C4), or an appointment date missing from the record (C9)
+  - an unclear patient (M1)
+  - a message the system couldn't read reliably (C9)
+- **Every other problem affects only its own medicine,** such as a controlled drug, asking too early, or already being out.
 
 ## The rules
 
@@ -54,27 +65,25 @@ Check every rule. If more than one result applies, use the one highest on this l
 | **M1** Patient unclear | The details don't match exactly one patient |
 | **M2** Drug unclear | No drug is named, or it could mean more than one of their prescriptions |
 
-### Pharmacy can handle it
-
-| Rule | When it applies |
-|---|---|
-| **P1** Refills remain | At least 1 refill is left, the prescription hasn't expired, and nothing above applies. If more than 7 days are left, tell staff it is early: insurance may not pay yet |
-
 ### Routine renewal
 
 | Rule | When it applies |
 |---|---|
 | **R1** Everything passed | It needs a renewal, and nothing above applies |
 
+### Pharmacy can handle it
+
+| Rule | When it applies |
+|---|---|
+| **P1** Refills remain | At least 1 refill is left, the prescription hasn't expired, and nothing above applies. If more than 7 days are left, tell staff it is early: insurance may not pay yet |
+
 ## Details that are easy to miss
 
 - **Exact cut-offs:** 7 days left is fine; 8 is too early. An appointment exactly 12 months ago is fine; one day more is overdue.
 - **0 refills left is normal.** It means a renewal, not a rejection.
-- **Several drugs in one message:** check each one. The whole message takes the highest result on the list.
 - **Emergency symptoms still count** when we don't know who the patient is.
 - **Never guess.** If a drug could match two prescriptions, ask.
 - **Pharmacy not mentioned:** use the one on file and show it to staff.
-
 - **Cautious choices:** some rules are stricter than real life may be. C2 sends every controlled drug to a clinician, even though federal law allows refills on Schedule III and IV drugs. C4 and C6 also send patients to a clinician when valid refills remain. Real clinics may send these patients straight to the pharmacy, so our results may differ from theirs.
 
 ## Examples
@@ -92,6 +101,7 @@ Unless stated otherwise, the patient was seen recently, has 0 refills left and h
 | "refill lisinopril", 40 days left, 2 refills remain | Pharmacy can handle it | P1, marked early |
 | "I ran out of lisinopril yesterday", 2 refills remain | Needs clinician review, high priority | C6 |
 | "need more lisinopril but it isn't working" | Needs clinician review | C10 |
+| "need my losartan and my levothyroxine", 2 levothyroxine refills remain | Losartan: routine renewal. Levothyroxine: pharmacy can handle it. Listed under routine renewal | R1, P1 |
 
 ## Decisions and reasons
 
@@ -103,6 +113,7 @@ Unless stated otherwise, the patient was seen recently, has 0 refills left and h
 | 4 | Do all controlled drugs go to a clinician? | Yes | Both real protocols keep them out of routine nurse refills |
 | 5 | Out of medicine, refills remain? | Clinician, high priority | They may have missed doses. This is a cautious judgment call; no source covered this exact case |
 | 6 | Too early, refills remain? | Pharmacy | The clinic has nothing to authorize. The pharmacy and insurer usually handle the timing |
+| 7 | Two medicines with different results? | Each gets its own result; the message is listed by the most serious | A needed renewal is not hidden behind the other medicine's refills |
 
 ## Research behind the rules
 

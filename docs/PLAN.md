@@ -57,13 +57,13 @@ Clinics vary. This combines a federal (AHRQ) sample workflow, which predates ele
 If she added "and I've been really dizzy," it would go to a person for review instead.
 
 ### The five possible results
-If several apply, the first one on this list wins.
+Each medicine gets its own result. If several apply to one medicine, the first one on this list wins. A message with two medicines is listed by its most serious result.
 
 1. **Urgent:** possible emergency; staff see it first
 2. **Needs clinician review:** symptoms, a controlled drug, already out, too early with no refills left, an overdue appointment or lab, or anything the system is unsure about
 3. **Needs more info:** unclear patient, drug or dose
-4. **Pharmacy can handle it:** valid refills remain
-5. **Routine renewal:** every check passed
+4. **Routine renewal:** no valid refills, and every check passed
+5. **Pharmacy can handle it:** valid refills remain
 
 ## Goals
 
@@ -91,7 +91,7 @@ Each message goes through five steps. Steps 2 to 4 follow the same idea as Nabil
 | 1. Investigate | Read the message and choose which lookups are needed | AI, using tools |
 | 2. Verify | Confirm the patient match, confirm every fact came from the message or a lookup, and search the original message for emergency words | Code |
 | 3. Check | Apply the rules in `docs/RULES.md` | Code |
-| 4. Decide | Choose one of the five results and list the reasons | Code |
+| 4. Decide | Choose one of the five results for each medicine and list the reasons | Code |
 | 5. Draft | Write a reply for staff to edit | AI |
 
 Then a person reviews it.
