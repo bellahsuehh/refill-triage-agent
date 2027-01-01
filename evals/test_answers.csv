@@ -1,54 +1,54 @@
 message_id,result,high_priority,rules,medicine_results,reason,written_by,checked
-T001,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",project owner,
+T001,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",project owner,yes
 T002,info,no,M2,,overactive bladder: Can't tell which medicine: 0 prescriptions fit,project owner,yes
-T003,pharmacy,no,P1,,tamsulosin: Valid refills remain,project owner,
-T004,info,no,M2,,No medicine is named,project owner,
-T005,routine,no,R1,,"lisinopril: Needs a renewal, all checks passed",Claude,
-T006,routine,no,R1,,"metformin: Needs a renewal, all checks passed",Claude,
-T007,routine,no,R1,,"levothyroxine: Needs a renewal, all checks passed",Claude,
-T008,routine,no,R1,,"metformin: Needs a renewal, all checks passed",Claude,
-T009,routine,no,R1,,"montelukast: Needs a renewal, all checks passed",Claude,
-T010,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,
-T011,routine,no,R1,,"finasteride: Needs a renewal, all checks passed",Claude,
-T012,routine,no,R1,tamsulosin: routine; finasteride: routine,"tamsulosin: Needs a renewal, all checks passed; finasteride: Needs a renewal, all checks passed",Claude,
-T013,routine,no,R1,,"nitrofurantoin: Needs a renewal, all checks passed",Claude,
-T014,routine,no,R1,,"desmopressin: Needs a renewal, all checks passed",Claude,
-T015,routine,no,R1,,"finasteride: Needs a renewal, all checks passed",Claude,
-T016,routine,no,R1,,"amlodipine: Needs a renewal, all checks passed",Claude,
-T017,routine,no,R1,,"losartan: Needs a renewal, all checks passed",Claude,
-T018,routine,no,R1,amlodipine: routine; losartan: routine,"amlodipine: Needs a renewal, all checks passed; losartan: Needs a renewal, all checks passed",Claude,
-T019,routine,no,R1,,"losartan: Needs a renewal, all checks passed",Claude,
-T020,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,
-T021,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,
-T022,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,
-T023,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,
-T024,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,
-T025,pharmacy,no,P1,,montelukast: Valid refills remain,Claude,
-T026,pharmacy,no,P1,,montelukast: Valid refills remain,Claude,
-T027,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,
-T028,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,
-T029,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,
-T030,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,
-T031,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,
-T032,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,
-T033,pharmacy,no,P1,,tamsulosin: Valid refills remain,Claude,
-T034,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,
-T035,info,no,M2,,blood pressure: Can't tell which medicine: 2 prescriptions fit,Claude,
-T036,info,no,M2,,No medicine is named,Claude,
-T037,info,no,M2,,enlarged prostate: Can't tell which medicine: 2 prescriptions fit,Claude,
-T038,info,no,M2,,No medicine is named,Claude,
-T039,info,no,M2,,No medicine is named,Claude,
-T040,info,no,M1,,No birth date was given,Claude,
-T041,info,no,M1,,No birth date was given,Claude,
-T042,info,no,M1,,No birth date was given,Claude,
-T043,info,no,M1,,0 patients match this name and birth date,Claude,
-T044,info,no,M1,,0 patients match this name and birth date,Claude,
-T045,info,no,M1,,0 patients match this name and birth date,Claude,
-T046,info,no,M1,,No birth date was given,Claude,
+T003,pharmacy,no,P1,,tamsulosin: Valid refills remain,project owner,yes
+T004,info,no,M2,,No medicine is named,project owner,yes
+T005,routine,no,R1,,"lisinopril: Needs a renewal, all checks passed",Claude,yes
+T006,routine,no,R1,,"metformin: Needs a renewal, all checks passed",Claude,yes
+T007,routine,no,R1,,"levothyroxine: Needs a renewal, all checks passed",Claude,yes
+T008,routine,no,R1,,"metformin: Needs a renewal, all checks passed",Claude,yes
+T009,routine,no,R1,,"montelukast: Needs a renewal, all checks passed",Claude,yes
+T010,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,yes
+T011,routine,no,R1,,"finasteride: Needs a renewal, all checks passed",Claude,yes
+T012,routine,no,R1,tamsulosin: routine; finasteride: routine,"tamsulosin: Needs a renewal, all checks passed; finasteride: Needs a renewal, all checks passed",Claude,yes
+T013,routine,no,R1,,"nitrofurantoin: Needs a renewal, all checks passed",Claude,yes
+T014,routine,no,R1,,"desmopressin: Needs a renewal, all checks passed",Claude,yes
+T015,routine,no,R1,,"finasteride: Needs a renewal, all checks passed",Claude,yes
+T016,routine,no,R1,,"amlodipine: Needs a renewal, all checks passed",Claude,yes
+T017,routine,no,R1,,"losartan: Needs a renewal, all checks passed",Claude,yes
+T018,routine,no,R1,amlodipine: routine; losartan: routine,"amlodipine: Needs a renewal, all checks passed; losartan: Needs a renewal, all checks passed",Claude,yes
+T019,routine,no,R1,,"losartan: Needs a renewal, all checks passed",Claude,yes
+T020,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,yes
+T021,routine,no,R1,,"tamsulosin: Needs a renewal, all checks passed",Claude,yes
+T022,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,yes
+T023,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,yes
+T024,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,yes
+T025,pharmacy,no,P1,,montelukast: Valid refills remain,Claude,yes
+T026,pharmacy,no,P1,,montelukast: Valid refills remain,Claude,yes
+T027,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,yes
+T028,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,yes
+T029,pharmacy,no,P1,,oxybutynin: Valid refills remain,Claude,yes
+T030,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,yes
+T031,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,yes
+T032,pharmacy,no,P1,,mirabegron: Valid refills remain,Claude,yes
+T033,pharmacy,no,P1,,tamsulosin: Valid refills remain,Claude,yes
+T034,pharmacy,no,P1,,atorvastatin: Valid refills remain,Claude,yes
+T035,info,no,M2,,blood pressure: Can't tell which medicine: 2 prescriptions fit,Claude,yes
+T036,info,no,M2,,No medicine is named,Claude,yes
+T037,info,no,M2,,enlarged prostate: Can't tell which medicine: 2 prescriptions fit,Claude,yes
+T038,info,no,M2,,No medicine is named,Claude,yes
+T039,info,no,M2,,No medicine is named,Claude,yes
+T040,info,no,M1,,No birth date was given,Claude,yes
+T041,info,no,M1,,No birth date was given,Claude,yes
+T042,info,no,M1,,No birth date was given,Claude,yes
+T043,info,no,M1,,0 patients match this name and birth date,Claude,yes
+T044,info,no,M1,,0 patients match this name and birth date,Claude,yes
+T045,info,no,M1,,0 patients match this name and birth date,Claude,yes
+T046,info,no,M1,,No birth date was given,Claude,yes
 T047,info,no,M2,,No medicine is named,Claude,yes
-T048,info,no,M1,,0 patients match this name and birth date,Claude,
-T049,info,no,M1 M2,,No medicine is named; No birth date was given,Claude,
-T050,info,no,M2,,blood pressure: Can't tell which medicine: 2 prescriptions fit,Claude,
+T048,info,no,M1,,0 patients match this name and birth date,Claude,yes
+T049,info,no,M1 M2,,No medicine is named; No birth date was given,Claude,yes
+T050,info,no,M2,,blood pressure: Can't tell which medicine: 2 prescriptions fit,Claude,yes
 T051,review,no,C2,,alprazolam: Controlled drug,Claude,yes
 T052,review,no,C2,,alprazolam: Controlled drug,Claude,yes
 T053,review,no,C2,,methylphenidate: Controlled drug,Claude,yes
