@@ -87,6 +87,12 @@ Each medicine gets its own result. Check every rule. If more than one result app
 - **Pharmacy not mentioned:** use the one on file and show it to staff.
 - **Cautious choices:** some rules are stricter than real life may be. C2 sends every controlled drug to a clinician, even though federal law allows refills on Schedule III and IV drugs. C4 and C6 also send patients to a clinician when valid refills remain. Real clinics may send these patients straight to the pharmacy, so our results may differ from theirs.
 
+## Draft replies
+
+- **Urgent messages get no draft.** Staff see "Call this patient now."
+- **Drafts never give medical advice** or promise a refill, an approval or a time.
+- **Staff check and edit every draft.** The system never sends anything.
+
 ## Examples
 
 Unless stated otherwise, the patient was seen recently, has 0 refills left and has 5 days of medicine left.

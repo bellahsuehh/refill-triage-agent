@@ -2,7 +2,7 @@
 
 An assistant for clinic staff that reads messy medication refill messages, checks them against written rules, and prepares each one for a person to approve.
 
-**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Still to come: double-checking the AI's facts, drafting replies, and a test on 100 new messages.
+**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Code double-checks the AI's facts, and the AI drafts a reply for staff to edit. Still to come: a test on 100 new messages and a review page.
 
 **AI investigates and drafts. Code decides the route. People approve.**
 
