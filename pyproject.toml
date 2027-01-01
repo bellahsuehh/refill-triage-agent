@@ -3,7 +3,11 @@ name = "refill-triage-agent"
 version = "0.1.0"
 description = "Sorts medication refill messages for clinic staff. Fake patients only."
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2"]
+dependencies = [
+    "anthropic>=2.25.0",
+    "pydantic>=2",
+    "python-dotenv>=1.2.5",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

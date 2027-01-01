@@ -1,0 +1,21 @@
+message_id,correct_result,agent_result,result_correct,correct_rules,agent_rules,rules_correct,medicine_results,ai_read,symptoms,problem,seconds,cost_dollars
+M01,routine,routine,yes,R1,R1,yes,lisinopril: routine,lisinopril,,,4.6,0.0075
+M02,pharmacy,pharmacy,yes,P1,P1,yes,atorvastatin: pharmacy,atorvastatin 20 mg,,,3.8,0.0076
+M03,review,review,yes,C1,C1,yes,metformin: review,metformin 500 mg,"""the room keeps spinning whenever I stand up""",,5.6,0.0083
+M04,info,info,yes,M2,M2,yes,blood pressure: info,for blood pressure,,,3.1,0.0074
+M05,review,review,yes,C2,C7,NO,Xanax: review,Xanax,,,2.2,0.0074
+M06,review,review,yes,C2,C2,yes,methylphenidate: review,methylphenidate 20 mg,,,2.2,0.0075
+M07,routine,routine,yes,R1,R1,yes,levothyroxine: routine,for thyroid,,,2.1,0.0075
+M08,pharmacy,pharmacy,yes,P1,P1,yes,montelukast: pharmacy,montelukast,,,2.3,0.0075
+M09,review,review,yes,C3,C3,yes,atorvastatin: review,atorvastatin 40 mg,,,2.4,0.0075
+M10,review,review,yes,C4,C4,yes,lisinopril: review,lisinopril 20 mg,,,2.3,0.0075
+M11,review,review,yes,C5,C5,yes,warfarin: review,warfarin 5 mg,,,2.1,0.0075
+M12,info,info,yes,M1 M2,M1 M2,yes,,,,,1.8,0.0065
+M13,routine,routine,yes,R1,R1,yes,montelukast: routine,for allergies 10 mg,,,2.3,0.0075
+M14,review,review,yes,C3 R1,C3 R1,yes,losartan: routine; levothyroxine: review,losartan; levothyroxine,,,2.5,0.0084
+M15,review,review,yes,C6,C6,yes,amlodipine: review,amlodipine says_out,,,2.1,0.0075
+M16,urgent,urgent,yes,U1,C1 U1,NO,atorvastatin: urgent,atorvastatin,"""cant sleep""; ""my chest has been tight and heavy since this morning"" (emergency)",,2.7,0.0085
+M17,review,review,yes,C8,C8,yes,levothyroxine: review,levothyroxine wants_change,,,2.0,0.0075
+M18,review,review,yes,C10,C1 C10,NO,lisinopril: review,lisinopril not_working,"""my numbers are still high""",,2.4,0.0079
+M19,review,review,yes,C7,C7,yes,Ozempic: review,Ozempic,,,2.1,0.0074
+M20,urgent,urgent,yes,U1 M1,M1 U1,yes,allergies: urgent,for allergies,"""cant breathe right after taking my allergy pill"" (emergency); ""my lips are puffy"" (emergency)",,2.5,0.0084
