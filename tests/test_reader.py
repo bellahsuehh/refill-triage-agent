@@ -68,7 +68,7 @@ def test_symptoms_reach_the_rules(emergency, rule):
 
 
 def test_cost_is_counted():
-    assert read(PretendClaude(reading())).cost == pytest.approx(0.006)
+    assert read(PretendClaude(reading())).cost == pytest.approx(0.003)
 
 
 def test_name_is_not_sent_to_claude():

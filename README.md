@@ -27,13 +27,15 @@ One run of each model on the same 100 new messages. The project owner checked th
 Cost and time leave out draft replies, which were not scored.
 
 **Messages sent to the wrong place**
-- **All three models (T018):** "I need both of my blood pressure medicines renewed." Opus and Sonnet named the right two medicines, but our double-check wrongly called that a guess. This is a bug in our code, and it was not fixed before these scores.
+- **All three models (T018):** "I need both of my blood pressure medicines renewed." Opus and Sonnet named the right two medicines, but our double-check wrongly called that a guess. This was a bug in our code. We fixed it after the test, and the scores above were not changed.
 - **Haiku, brand names (T012, T025, T033):** it didn't look up Flomax, Proscar or Singulair, so they seemed to be missing from the record.
 - **Haiku, "out of refills" (T006, T009):** it read this as being out of medicine.
 - **Haiku, earlier requests (T017, T021):** it looked up the past request but still didn't name the medicine.
 - **Haiku, a question (T002):** it read a question about getting a medicine as a request to change one.
 
 Every one of these mistakes sent the message to a person for review or a question, not past them.
+
+**Our choice:** the agent now uses Sonnet 5.6. It scored the same as Opus 5.6 for half the cost.
 
 **What these scores don't show**
 - All the messages are made up. An AI that helped build this project wrote 96 of them, and the project owner wrote 4, so real messages may be harder.

@@ -60,7 +60,7 @@ def test_lookup_answers_go_back_to_claude_and_are_recorded():
     assert [lookup.tool for lookup in result.lookups] == ["look_up_drug_name", "see_prescriptions"]
     assert "alprazolam" in client.sent[1]["messages"][-1]["content"][0]["content"]
     assert client.sent[1]["messages"][-1]["content"][0]["tool_use_id"] == "id0"
-    assert result.cost == pytest.approx(3 * 0.006)
+    assert result.cost == pytest.approx(3 * 0.003)
     assert decide(result.facts, RECORDS).rules == ["C2"]
 
 
@@ -105,7 +105,7 @@ def test_a_wrong_lookup_gets_an_error_not_a_crash(bad):
 def test_a_failure_halfway_goes_to_a_person(failure):
     result, _ = run(asks_for("see_prescriptions"), failure)
     assert result.problem
-    assert result.cost >= 0.006
+    assert result.cost >= 0.003
     assert decide(result.facts, RECORDS).result == "review"
 
 

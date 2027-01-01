@@ -153,5 +153,5 @@ def test_the_log_records_the_run_without_the_name(tmp_path):
     assert len(lines) == 2
     assert entry["result"] == "routine"
     assert entry["medicines"][0]["reasons"][0]["rule"] == "R1"
-    assert entry["cost_dollars"] == pytest.approx(0.012)
+    assert entry["cost_dollars"] == pytest.approx(0.006)
     assert "Santos" not in lines[0]

@@ -62,6 +62,19 @@ def test_bad_answers_are_caught(message, details, problem):
     assert problem in found[0]
 
 
+@pytest.mark.parametrize("message, named, allowed", [
+    ("both of my blood pressure medicines", ["amlodipine", "losartan"], True),
+    ("all my bp pills", ["amlodipine", "losartan"], True),
+    ("both of my blood pressure medicines", ["losartan"], False),
+    ("my blood pressure medicine", ["amlodipine", "losartan"], False),
+])
+def test_naming_two_medicines_is_a_guess_unless_the_patient_asked_for_both(message, named, allowed):
+    blank = dict(used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+    reading = Reading(medicines=[dict(drug=drug) | blank for drug in named], symptoms=[])
+    found = find_problems(message, reading, [looked_up("see_prescriptions", TWO_FOR_PRESSURE)])
+    assert (found == []) == allowed
+
+
 @pytest.mark.parametrize("message", [
     "my chest has been tight", "having CHEST pain", "I can't breathe", "cant really breathe", "trouble breathing",
     "short of breath", "I fainted today", "i passed out", "my lips are puffy", "my face is swollen", "tongue swelling up",

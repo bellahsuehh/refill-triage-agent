@@ -48,12 +48,17 @@ def find_problems(message: str, reading: Reading, lookups: list[Lookup]) -> list
         for symptom in reading.symptoms
         if not simplify(symptom.quote) or simplify(symptom.quote) not in simplify(message)
     ]
+    named = {medicine.drug.lower() for medicine in reading.medicines if medicine.drug}
+    wants_all = bool(re.search(r"\b(both|all|each)\b", simplify(message)))
     for medicine in reading.medicines:
-        problems += check_medicine(message, medicine, lookups)
+        problems += check_medicine(message, medicine, lookups, named if wants_all else set())
     return problems
 
 
-def check_medicine(message: str, medicine: RequestedMedicine, lookups: list[Lookup]) -> list[str]:
+def check_medicine(
+    message: str, medicine: RequestedMedicine, lookups: list[Lookup], asked_for_all: set[str]
+) -> list[str]:
+    """asked_for_all holds every medicine Claude named, if the patient said "both" or "all"."""
     problems = []
     number = re.search(r"[\d.]+", medicine.strength or "")
     if medicine.strength and (not number or number.group() not in re.findall(r"\d+(?:\.\d+)?", message)):
@@ -74,7 +79,8 @@ def check_medicine(message: str, medicine: RequestedMedicine, lookups: list[Look
                 return problems
         if lookup.tool == "see_prescriptions" and isinstance(found, list):
             uses = [item["used_for"] for item in found if same(item["drug"], drug)]
-            if uses and sum(item["used_for"] == uses[0] for item in found) == 1:
+            same_use = {item["drug"].lower() for item in found if uses and item["used_for"] == uses[0]}
+            if uses and (len(same_use) == 1 or same_use <= asked_for_all):
                 return problems
             if uses:
                 guess = f'"{drug}" is a guess: more than one medicine on the record treats {uses[0]}'

@@ -14,13 +14,13 @@ from pydantic import BaseModel, Field, ValidationError
 
 from refill_agent.rules import DrugRequest, MessageFacts
 
-MODEL = "claude-opus-5-6"
+MODEL = "claude-sonnet-5-6"  # scored the same as Opus in our test, for half the price
 DOLLARS_PER_MILLION_TOKENS = {  # (sent to Claude, written by Claude)
     "claude-opus-5-6": (4, 20),
     "claude-sonnet-5-6": (2, 10),
     "claude-haiku-5-5": (0.10, 0.50),
 }
-MAX_OUTPUT_TOKENS = 4000  # keeps one reply under about 8 cents
+MAX_OUTPUT_TOKENS = 4000  # keeps one reply under about 4 cents
 
 ENV_FILE = Path(__file__).parent.parent / ".env"
 
