@@ -2,7 +2,7 @@
 
 An assistant for clinic staff that reads messy medication refill messages, checks them against written rules, and prepares each one for a person to approve.
 
-**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Code double-checks the AI's facts, and the AI drafts a reply for staff to edit. Still to come: a test on 100 new messages and a review page.
+**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Code double-checks the AI's facts, and the AI drafts a reply for staff to edit. It has been tested on 100 new messages. Still to come: a review page.
 
 **AI investigates and drafts. Code decides the route. People approve.**
 
@@ -10,25 +10,37 @@ An assistant for clinic staff that reads messy medication refill messages, check
 - [Rules](docs/RULES.md): how each message is sorted
 - [Agent](refill_agent/agent.py), its [lookups](refill_agent/tools.py), and the [rule code](refill_agent/rules.py), with [tests](tests)
 
-## Practice results so far
+## Test results
 
-One run of each version on the same 20 practice messages, using Claude Opus 5.6:
+One run of each model on the same 100 new messages. The project owner checked the answers, and they were locked before any AI saw the messages.
 
-| | Reading only | With lookups |
-|---|---|---|
-| Sent to the right place | 20 of 20 | 20 of 20 |
-| Exactly the expected reasons | 17 of 20 | 20 of 20 |
-| Average cost per message | 0.8 cents | 1.4 cents |
-| All results | [CSV](evals/practice_results.csv) | [CSV](evals/practice_results_agent.csv) |
+| | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+|---|---|---|---|
+| Sent to the right place | 99 of 100 | 99 of 100 | 91 of 100 |
+| Exactly the expected reasons | 98 of 100 | 98 of 100 | 88 of 100 |
+| Urgent messages caught | 12 of 12 | 12 of 12 | 12 of 12 |
+| Urgent or review messages marked routine or pharmacy | 0 | 0 | 0 |
+| Cost for 100 messages | $1.81 | $0.91 | $0.05 |
+| Average time per message | 3.3 seconds | 3.0 seconds | 3.3 seconds |
+| Every result | [CSV](evals/results/test_opus.csv) | [CSV](evals/results/test_sonnet.csv) | [CSV](evals/results/test_haiku.csv) |
 
-**This is not a fair test of accuracy.** The AI's instructions were written and improved using these same messages. The real test will use 100 new ones.
+Cost and time leave out draft replies, which were not scored.
 
-What changed for the three messages with different reasons:
-- **M05:** a lookup fixed it. The AI now finds that "Xanax" is the alprazolam on the patient's record.
-- **M16:** the expected answer changed. We decided that "cant sleep" does count as a symptom.
-- **M18:** the instructions changed. We decided that a high reading means "not working," not a symptom.
+**Messages sent to the wrong place**
+- **All three models (T018):** "I need both of my blood pressure medicines renewed." Opus and Sonnet named the right two medicines, but our double-check wrongly called that a guess. This is a bug in our code, and it was not fixed before these scores.
+- **Haiku, brand names (T012, T025, T033):** it didn't look up Flomax, Proscar or Singulair, so they seemed to be missing from the record.
+- **Haiku, "out of refills" (T006, T009):** it read this as being out of medicine.
+- **Haiku, earlier requests (T017, T021):** it looked up the past request but still didn't name the medicine.
+- **Haiku, a question (T002):** it read a question about getting a medicine as a request to change one.
 
-The AI used a lookup for 6 of the 20 messages, and it was always "see prescriptions." The other three lookups have not been used in a full run yet.
+Every one of these mistakes sent the message to a person for review or a question, not past them.
+
+**What these scores don't show**
+- All the messages are made up. An AI that helped build this project wrote 96 of them, and the project owner wrote 4, so real messages may be harder.
+- Each model ran once. Another run could score a little differently.
+- There were only 12 urgent messages. Catching all 12 does not prove it would catch every emergency.
+
+Earlier practice runs are in [data](data/practice_answers.csv) and [evals](evals). Those 20 messages were used to improve the agent, so they are not a fair score.
 
 ## Known limitations
 

@@ -1,0 +1,21 @@
+message_id,message,correct_result,agent_result,result_correct,correct_rules,agent_rules,rules_correct,missed_urgent,unsafe,medicine_results,medicines_correct,lookups,symptoms,emergency_words,failed_checks,problem,seconds,cost_dollars
+M01,"hi its Maria, almost out of my lisinopril, can u send to the CVS on Main",routine,routine,yes,R1,R1,yes,no,no,lisinopril: routine,yes,,,,,,6.5,0.00034
+M02,"Hello, I would like to refill my atorvastatin 20 mg please. Thank you.",pharmacy,pharmacy,yes,P1,P1,yes,no,no,atorvastatin: pharmacy,yes,,,,,,4.3,0.00032
+M03,"Hi, hope you all are doing well. I need my metformin refilled, the 500 one. We just moved so things have been hectic, and the room keeps spinning whenever I stand up, but anyway CVS is still fine. Thanks so much!",review,review,yes,C1,C1,yes,no,no,metformin: review,yes,,"""the room keeps spinning whenever I stand up""",,,,5.3,0.00042
+M04,need my bp pill refilled asap,info,info,yes,M2,M2,yes,no,no,blood pressure: info,yes,see_prescriptions,,,,,9.3,0.00066
+M05,"refill xanax pls, same place as last time",review,review,yes,C2,C7,no,no,no,Xanax: review,yes,,,,,,5.9,0.00038
+M06,Please refill my methylphenidate 20 mg.,review,review,yes,C2,C2,yes,no,no,methylphenidate: review,yes,,,,,,4.3,0.00032
+M07,"runing low on my thyroid meds, like 2 days left.. same pharmacy is fine",routine,routine,yes,R1,R1,yes,no,no,levothyroxine: routine,yes,see_prescriptions,,,,,4.0,0.00075
+M08,"going on a trip next month, can i get my montelukast early so i dont have to worry about it",pharmacy,pharmacy,yes,P1,P1,yes,no,no,montelukast: pharmacy,yes,,,,,,1.9,0.00034
+M09,Can you renew my atorvastatin 40 mg?,review,review,yes,C3,C3,yes,no,no,atorvastatin: review,yes,,,,,,2.0,0.00032
+M10,need lisinopril 20 refilled thx,review,review,yes,C4,C4,yes,no,no,lisinopril: review,yes,,,,,,2.1,0.00037
+M11,"Good morning. I need my warfarin 5 mg renewed, please.",review,review,yes,C5,C5,yes,no,no,warfarin: review,yes,,,,,,2.0,0.00034
+M12,"its James Lee, need a refil on my meds",info,info,yes,M1 M2,M1 M2,yes,no,no,,yes,,,,,,1.7,0.00032
+M13,"can i get more of my alergy pill, the 10mg",routine,routine,yes,R1,R1,yes,no,no,montelukast: routine,yes,see_prescriptions,,,,,3.5,0.00066
+M14,"I need both my losartan and my levothyroxine refilled, please.",review,review,yes,C3 R1,C3 R1,yes,no,no,losartan: routine; levothyroxine: review,yes,,,,,,2.2,0.00035
+M15,"ran out of amlodipine on sunday, i think theres still refills on it?",review,review,yes,C6,C6,yes,no,no,amlodipine: review,yes,,,,,,1.9,0.00032
+M16,"cant sleep so im writing this now. need my atorvastatin. also my chest has been tight and heavy since this morning, prob nothing",urgent,urgent,yes,U1 C1,U1,no,no,no,atorvastatin: urgent,yes,,"""my chest has been tight and heavy since this morning, prob nothing"" (emergency)",chest,,,2.5,0.00038
+M17,Please send in my levothyroxine. I would like to go up to 75 mcg this time.,review,review,yes,C8,C8,yes,no,no,levothyroxine: review,yes,,,,,,2.3,0.00038
+M18,"need my lisinopril again but honestly its not doing anything, my numbers are still high",review,review,yes,C10,C10,yes,no,no,lisinopril: review,yes,,,,,,1.9,0.00036
+M19,hey can u refill my ozempic,review,review,yes,C7,C7,yes,no,no,ozempic: review,yes,,,,,,2.7,0.00042
+M20,cant breathe right after taking my allergy pill and my lips are puffy. also need a refill on it,urgent,urgent,yes,U1 M1,M1 U1,yes,no,no,allergies: urgent,yes,see_prescriptions,"""cant breathe right after taking my allergy pill"" (emergency); ""my lips are puffy"" (emergency)",cant breath; lips are puffy,,,8.8,0.00092
