@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 456" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b5159"/></marker></defs>
 <style>.t{font-size:19px;font-weight:700;fill:#2a2228;text-anchor:middle}.s{font-size:15px;fill:#5b5159;text-anchor:middle}.l{font-size:15px;fill:#2a2228;text-anchor:middle}.p{font-size:13px;font-weight:700;fill:#ffffff;text-anchor:middle}</style>
+<rect width="1180" height="456" rx="12" fill="#ffffff"/>
 <rect x="172" y="112" width="246" height="328" rx="16" fill="#f8f3f6" stroke="#6b3f5e" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="295" y="426" class="l"><tspan font-weight="700">Lookup loop</tspan>: up to 6 lookups</text>
 <rect x="10" y="150" width="132" height="78" rx="39" fill="#ffffff" stroke="#9d8a96" stroke-width="2"/>
