@@ -57,6 +57,7 @@ class Patient(BaseModel):
     name: str
     date_of_birth: date
     last_appointment: date | None = None
+    phone: str | None = None  # for staff only; the AI never sees it
     pharmacy: str
     prescriptions: list[Prescription]
 

@@ -48,12 +48,61 @@ def test_each_group_shows_only_its_own_messages(page, result):
     assert listed == {run["message_id"] for run in RUNS if run["decision"]["result"] == result}
 
 
-def test_accept_needs_a_verified_patient(page):
+def test_using_the_reply_needs_a_verified_patient(page):
     page.button(key="open_T035").click().run()
-    assert page.button(key="Accept_T035").disabled
+    assert page.button(key="Gather more info_T035").disabled
     page.checkbox(key="verified_T035").check().run()
-    page.button(key="Accept_T035").click().run()
-    assert "You chose: Accept" in text_on(page)
+    page.button(key="Gather more info_T035").click().run()
+    assert page.button(key="change_T035")
+    assert "1 of 16 handled" in text_on(page)
+
+
+def test_staff_can_mark_two_steps_and_undo_one(page):
+    page.button(key="open_T076").click().run()
+    page.button(key="Send to clinician_T076").click().run()
+    page.checkbox(key="verified_T076").check().run()
+    page.button(key="Reply to patient_T076").click().run()
+    assert page.session_state["decisions"]["T076"] == ["Send to clinician", "Reply to patient"]
+    page.button(key="Send to clinician_T076").click().run()
+    assert page.session_state["decisions"]["T076"] == ["Reply to patient"]
+
+
+@pytest.mark.parametrize("message_id, suggested", [
+    ("T090", "Call the patient"), ("T076", "Send to clinician"), ("T035", "Gather more info"),
+    ("T018", "Send to clinician"), ("T003", "Send to pharmacy"),
+])
+def test_only_the_suggested_step_stands_out(page, message_id, suggested):
+    page.button(key=f"open_{message_id}").click().run()
+    assert "Suggested next steps" in text_on(page)
+    buttons = [b for b in page.button if b.key.endswith(f"_{message_id}") and not b.key.startswith("open_")]
+    primary = [b.key for b in buttons if b.proto.type == "primary" and b.label != "Send message"]
+    if suggested == "Gather more info":  # that step is the reply bar itself
+        assert not primary and page.button(key=f"{suggested}_{message_id}").label == "Send message"
+    else:
+        assert primary == [f"{suggested}_{message_id}"]
+
+
+def test_staff_can_write_their_own_reply(page):
+    page.button(key="open_T076").click().run()
+    assert page.text_area(key="draft_T076").value  # the suggested text is already there
+    page.text_area(key="draft_T076").set_value("").run()
+    page.checkbox(key="verified_T076").check().run()
+    page.button(key="Reply to patient_T076").click().run()
+    assert page.warning[0].value == "Type a reply first."
+    page.text_area(key="draft_T076").set_value("We got your message <b>today</b>.").run()
+    page.button(key="Reply to patient_T076").click().run()
+    shown = " ".join(part.proto.body for part in page.get("html"))
+    assert "We got your message &lt;b&gt;today&lt;/b&gt;." in shown  # typed symbols stay plain text
+    # the reply and the identity check are still there after opening another message
+    page.button(key="open_T035").click().run()
+    page.button(key="open_T076").click().run()
+    assert "We got your message <b>today</b>." in text_on(page)
+    assert page.checkbox(key="verified_T076").value if page.checkbox else "T076" in page.session_state["verified"]
+
+
+def test_urgent_messages_have_no_reply_box(page):
+    page.button(key="open_T090").click().run()
+    assert not page.text_area
 
 
 def test_the_record_shows_history_and_pharmacy(page):
@@ -61,6 +110,54 @@ def test_the_record_shows_history_and_pharmacy(page):
     shown = text_on(page)
     for detail in ["Rite Aid, 5th St", "Jul 28, 2026", "Amlodipine 5 mg", "Losartan 50 mg", "Nov 17, 2026: Losartan"]:
         assert detail in shown
+
+
+def test_each_medicine_shows_its_own_result(page):
+    page.button(key="open_T085").click().run()
+    assert "Why this needs review" in text_on(page)
+    assert "Lisinopril (routine renewal):" in text_on(page)
+    assert "Hydrochlorothiazide (needs review):" in text_on(page)
+
+
+def test_the_list_shows_the_message_date_and_birth_date(page):
+    label = page.button(key="open_T035").label
+    assert label.startswith("**Tom Becker** :gray[12/15/2026] *Born 07/05/1963*")
+
+
+def test_reasons_use_the_patients_words_and_no_rule_codes(page):
+    page.button(key="open_T076").click().run()
+    reasons = next(part.proto.body for part in page.get("html") if "Why this needs review" in part.proto.body)
+    assert "noticed some blood in my urine yesterday" in reasons
+    assert "C1" not in reasons
+
+
+def test_urgent_messages_show_a_phone_number(page):
+    page.button(key="open_T090").click().run()
+    assert "Their number is <b>(555) 555-0116</b>" in text_on(page)
+
+
+def test_how_it_works_shows_the_real_scores(page):
+    shown = text_on(page)
+    for row in ["Opus 5.6</b></td><td>99 of 100</td><td>12 of 12", "Haiku 5.5</b></td><td>91 of 100</td><td>12 of 12"]:
+        assert row in shown
+
+
+def test_the_diagram_matches_the_real_limits(page):
+    from refill_agent.agent import MAX_LOOKUPS, MAX_RETRIES
+
+    picture = (PROJECT / "docs" / "how-it-works.svg").read_text()
+    assert f"up to {MAX_LOOKUPS} lookups" in picture
+    assert MAX_RETRIES == 1 and "try again, one time" in picture
+    assert "How the agent loops and checks" in text_on(page)
+
+
+def test_the_ai_never_sees_phone_numbers():
+    from refill_agent.records import load_records
+
+    phones = [patient.phone for patient in load_records().patients]
+    assert len(set(phones)) == len(phones) and all(phone.startswith("(555) 555-01") for phone in phones)
+    assert not any(phone in json.dumps(RUNS) for phone in phones)
+    assert "phone" not in (PROJECT / "refill_agent" / "tools.py").read_text()
 
 
 def test_no_record_opens_without_a_match():
@@ -79,13 +176,13 @@ def test_only_pharmacy_messages_can_go_to_the_pharmacy(page, run):
     message_id, result = run["message_id"], run["decision"]["result"]
     page.button(key=f"open_{message_id}").click().run()
     buttons = {button.key: button for button in page.button}
-    send = buttons.get(f"Send to the pharmacy_{message_id}")
+    send = buttons.get(f"Send to pharmacy_{message_id}")
     if result == "urgent":
         assert send is None
         return
     assert send.disabled
     page.checkbox(key=f"verified_{message_id}").check().run()
-    assert page.button(key=f"Send to the pharmacy_{message_id}").disabled == (result != "pharmacy")
+    assert page.button(key=f"Send to pharmacy_{message_id}").disabled == (result != "pharmacy")
 
 
 def test_the_page_cannot_call_the_ai():

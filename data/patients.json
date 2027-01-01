@@ -7,6 +7,7 @@
       "name": "Maria Santos",
       "date_of_birth": "1968-04-12",
       "last_appointment": "2026-08-10",
+      "phone": "(555) 555-0101",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -28,6 +29,7 @@
       "name": "Robert Hayes",
       "date_of_birth": "1959-09-30",
       "last_appointment": "2026-06-22",
+      "phone": "(555) 555-0102",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -49,6 +51,7 @@
       "name": "Denise Okafor",
       "date_of_birth": "1971-01-17",
       "last_appointment": "2026-09-14",
+      "phone": "(555) 555-0103",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -70,6 +73,7 @@
       "name": "Tom Becker",
       "date_of_birth": "1963-07-05",
       "last_appointment": "2026-07-28",
+      "phone": "(555) 555-0104",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -103,6 +107,7 @@
       "name": "Aisha Rahman",
       "date_of_birth": "1985-12-02",
       "last_appointment": "2026-11-03",
+      "phone": "(555) 555-0105",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -124,6 +129,7 @@
       "name": "Kevin Doyle",
       "date_of_birth": "1994-05-23",
       "last_appointment": "2026-10-19",
+      "phone": "(555) 555-0106",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -145,6 +151,7 @@
       "name": "Linda Park",
       "date_of_birth": "1966-02-08",
       "last_appointment": "2026-05-11",
+      "phone": "(555) 555-0107",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -166,6 +173,7 @@
       "name": "Carlos Mendez",
       "date_of_birth": "1988-08-19",
       "last_appointment": "2026-04-27",
+      "phone": "(555) 555-0108",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -187,6 +195,7 @@
       "name": "Priya Nair",
       "date_of_birth": "1979-10-11",
       "last_appointment": "2026-09-02",
+      "phone": "(555) 555-0109",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -208,6 +217,7 @@
       "name": "George Whitfield",
       "date_of_birth": "1951-03-26",
       "last_appointment": "2025-10-01",
+      "phone": "(555) 555-0110",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -229,6 +239,7 @@
       "name": "Helen Kowalski",
       "date_of_birth": "1947-06-14",
       "last_appointment": "2026-08-31",
+      "phone": "(555) 555-0111",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -254,6 +265,7 @@
       "name": "James Lee",
       "date_of_birth": "1975-03-08",
       "last_appointment": "2026-07-07",
+      "phone": "(555) 555-0112",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -275,6 +287,7 @@
       "name": "James Lee",
       "date_of_birth": "1990-11-21",
       "last_appointment": "2026-03-16",
+      "phone": "(555) 555-0113",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -296,6 +309,7 @@
       "name": "Fatima Yusuf",
       "date_of_birth": "1973-09-09",
       "last_appointment": "2026-10-05",
+      "phone": "(555) 555-0114",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -329,6 +343,7 @@
       "name": "Walter Grimes",
       "date_of_birth": "1956-11-30",
       "last_appointment": "2026-06-08",
+      "phone": "(555) 555-0115",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -350,6 +365,7 @@
       "name": "Arthur Bell",
       "date_of_birth": "1952-03-08",
       "last_appointment": "2026-08-19",
+      "phone": "(555) 555-0116",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -371,6 +387,7 @@
       "name": "Gloria Reyes",
       "date_of_birth": "1968-11-25",
       "last_appointment": "2026-07-14",
+      "phone": "(555) 555-0117",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -392,6 +409,7 @@
       "name": "Samuel Ortiz",
       "date_of_birth": "1949-06-17",
       "last_appointment": "2026-09-22",
+      "phone": "(555) 555-0118",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -425,6 +443,7 @@
       "name": "Ruth Abrams",
       "date_of_birth": "1957-02-03",
       "last_appointment": "2026-10-06",
+      "phone": "(555) 555-0119",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -446,6 +465,7 @@
       "name": "Derek Mills",
       "date_of_birth": "1979-08-29",
       "last_appointment": "2026-06-30",
+      "phone": "(555) 555-0120",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -467,6 +487,7 @@
       "name": "Nadia Hassan",
       "date_of_birth": "1990-05-14",
       "last_appointment": "2026-11-10",
+      "phone": "(555) 555-0121",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -488,6 +509,7 @@
       "name": "Leonard Price",
       "date_of_birth": "1961-12-01",
       "last_appointment": "2026-05-20",
+      "phone": "(555) 555-0122",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -513,6 +535,7 @@
       "name": "Irene Foster",
       "date_of_birth": "1946-07-22",
       "last_appointment": "2026-10-13",
+      "phone": "(555) 555-0123",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
@@ -538,6 +561,7 @@
       "name": "Victor Nguyen",
       "date_of_birth": "1965-09-11",
       "last_appointment": "2026-04-16",
+      "phone": "(555) 555-0124",
       "pharmacy": "Rite Aid, 5th St",
       "prescriptions": [
         {
@@ -559,6 +583,7 @@
       "name": "Paul Jensen",
       "date_of_birth": "1958-01-27",
       "last_appointment": "2026-09-08",
+      "phone": "(555) 555-0125",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -580,6 +605,7 @@
       "name": "Marcus Webb",
       "date_of_birth": "1971-10-19",
       "last_appointment": "2026-08-05",
+      "phone": "(555) 555-0126",
       "pharmacy": "CVS, Main St",
       "prescriptions": [
         {
@@ -601,6 +627,7 @@
       "name": "Joan Pierce",
       "date_of_birth": "1954-04-06",
       "last_appointment": "2025-09-10",
+      "phone": "(555) 555-0127",
       "pharmacy": "Walgreens, Oak Ave",
       "prescriptions": [
         {
