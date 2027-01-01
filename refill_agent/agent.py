@@ -2,13 +2,16 @@
 
 Each round, Claude either asks for lookups or fills in the form. After
 MAX_LOOKUPS lookups without an answer, the message goes to a person.
+
+verify.py then double-checks the form. If something doesn't match, Claude gets
+one more try. If it still doesn't match, the message goes to a person.
 Claude still never picks where the message goes: decide() in rules.py does.
 """
 
 from datetime import date
 
 import anthropic
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from refill_agent.reader import (
     INSTRUCTIONS, MAX_OUTPUT_TOKENS, MODEL, Reading, ReadResult, cost_of, explain, fill_in_facts, send_to_a_person, wrap,
@@ -16,8 +19,10 @@ from refill_agent.reader import (
 from refill_agent.records import Records
 from refill_agent.rules import MessageFacts
 from refill_agent.tools import TOOLS, Lookups
+from refill_agent.verify import Lookup, emergency_words, find_problems
 
 MAX_LOOKUPS = 6
+MAX_RETRIES = 1
 
 AGENT_INSTRUCTIONS = f"""\
 {INSTRUCTIONS}
@@ -34,16 +39,10 @@ which medicine the patient means, and skip the ones you don't. You have at most
 """
 
 
-class Lookup(BaseModel):
-    """One lookup Claude chose, and what it found."""
-
-    tool: str
-    inputs: dict
-    found: str
-
-
 class Investigation(ReadResult):
     lookups: list[Lookup] = []
+    failed_checks: list[str] = []  # what the double-check found, including anything fixed on the retry
+    emergency_words: list[str] = []  # found by code in the message itself
 
 
 def investigate(
@@ -59,10 +58,19 @@ def investigate(
     tools = Lookups(records, sender.from_name, sender.from_date_of_birth)
     conversation = [{"role": "user", "content": wrap(message)}]
     lookups: list[Lookup] = []
+    failed_checks: list[str] = []
+    retries = 0
     cost = 0.0
+    emergency = emergency_words(message)
+    claude_saw_emergency = False
 
     def finish(result: ReadResult) -> Investigation:
-        return Investigation(**dict(result), lookups=lookups)
+        # An emergency noticed by code or by Claude always counts, even if everything else failed.
+        if emergency or claude_saw_emergency:
+            result.facts.emergency_symptom = True
+        return Investigation(
+            **dict(result), lookups=lookups, failed_checks=failed_checks, emergency_words=emergency
+        )
 
     def give_up(problem: str) -> Investigation:
         return finish(send_to_a_person(problem, from_name, from_date_of_birth, cost))
@@ -82,7 +90,21 @@ def investigate(
         cost += cost_of(response)
 
         if response.stop_reason == "end_turn" and response.parsed_output is not None:
-            return finish(fill_in_facts(response.parsed_output, from_name, from_date_of_birth, cost))
+            reading = response.parsed_output
+            claude_saw_emergency = claude_saw_emergency or any(symptom.emergency for symptom in reading.symptoms)
+            problems = find_problems(message, reading, lookups)
+            if not problems:
+                return finish(fill_in_facts(reading, from_name, from_date_of_birth, cost))
+            failed_checks += problems
+            if retries == MAX_RETRIES:
+                return give_up("The answer still didn't match the message after one retry")
+            retries += 1
+            correction = "A check found these problems. Fix them and fill in the form again:\n- " + "\n- ".join(problems)
+            conversation += [
+                {"role": "assistant", "content": response.content},
+                {"role": "user", "content": correction},
+            ]
+            continue
 
         requests = [block for block in response.content if block.type == "tool_use"]
         if response.stop_reason != "tool_use" or not requests:

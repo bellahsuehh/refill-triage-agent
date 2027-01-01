@@ -25,10 +25,10 @@ def asks_for(*names, **inputs):
     return reply("tool_use", blocks)
 
 
-def answers(drug):
+def answers(drug, symptoms=()):
     """A pretend reply where Claude fills in the form."""
     medicine = dict(drug=drug, used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
-    return reply("end_turn", [], Reading(medicines=[medicine], symptoms=[]))
+    return reply("end_turn", [], Reading(medicines=[medicine], symptoms=list(symptoms)))
 
 
 def reply(stop_reason, blocks, form=None):
@@ -50,9 +50,9 @@ class PretendClaude:
         return answer
 
 
-def run(*replies, born=None):
+def run(*replies, born=None, message="refill xanax pls", name="Aisha Rahman"):
     client = PretendClaude(*replies)
-    return investigate(client, RECORDS, "refill xanax pls", "Aisha Rahman", born), client
+    return investigate(client, RECORDS, message, name, born), client
 
 
 def test_lookup_answers_go_back_to_claude_and_are_recorded():
@@ -66,7 +66,7 @@ def test_lookup_answers_go_back_to_claude_and_are_recorded():
 
 @pytest.mark.parametrize("born", ["1985-12-02", date(1985, 12, 2)])
 def test_birth_date_as_text_or_date_finds_the_patient(born):
-    result, _ = run(asks_for("find_patient"), answers("alprazolam"), born=born)
+    result, _ = run(asks_for("find_patient"), answers("xanax"), born=born)
     assert json.loads(result.lookups[0].found) == {"patients_matched": 1}
 
 
@@ -91,7 +91,7 @@ def test_a_seventh_lookup_goes_to_a_person(replies):
 
 @pytest.mark.parametrize("bad", [asks_for("delete_patient"), asks_for("find_patient", name="Maria Santos"), asks_for("look_up_drug_name")])
 def test_a_wrong_lookup_gets_an_error_not_a_crash(bad):
-    result, client = run(bad, answers("alprazolam"))
+    result, client = run(bad, answers("xanax"))
     assert client.sent[1]["messages"][-1]["content"][0]["is_error"]
     assert len(result.lookups) == 1
 
@@ -112,6 +112,44 @@ def test_a_failure_halfway_goes_to_a_person(failure):
 def test_name_is_not_sent_to_claude():
     _, client = run(asks_for("find_patient", "see_prescriptions", "see_past_requests"), answers("alprazolam"))
     assert "Aisha" not in str(client.sent) and "Rahman" not in str(client.sent)
+
+
+# --- The double-check, its one retry, and emergencies ---
+
+
+def test_a_made_up_medicine_gets_one_retry():
+    result, client = run(answers("warfarin"), asks_for("see_prescriptions"), answers("alprazolam"))
+    assert "warfarin" in client.sent[1]["messages"][-1]["content"]
+    assert result.problem is None
+    assert len(result.failed_checks) == 1
+    assert decide(result.facts, RECORDS).rules == ["C2"]
+
+
+def test_two_wrong_answers_go_to_a_person():
+    result, client = run(answers("warfarin"), answers("warfarin"), answers("xanax"))
+    assert len(client.sent) == 2
+    assert "after one retry" in result.problem
+    assert "C9" in decide(result.facts, RECORDS).rules
+
+
+def test_an_emergency_claude_missed_is_still_urgent():
+    result, _ = run(answers("xanax"), message="refill xanax, my chest hurts")
+    assert result.emergency_words == ["chest"]
+    assert decide(result.facts, RECORDS).result == "urgent"
+
+
+def test_an_emergency_is_urgent_even_if_claude_is_down():
+    down = anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.test"))
+    result, _ = run(down, message="cant breathe, need my xanax")
+    assert result.problem
+    assert decide(result.facts, RECORDS).result == "urgent"
+
+
+def test_an_emergency_claude_saw_still_counts_if_its_quote_fails_the_check():
+    wrong_quote = answers("xanax", symptoms=[dict(quote="not their words", emergency=True)])
+    result, _ = run(wrong_quote, wrong_quote)
+    assert result.problem
+    assert decide(result.facts, RECORDS).result == "urgent"
 
 
 # --- The lookups themselves ---

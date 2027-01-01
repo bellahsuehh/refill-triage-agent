@@ -81,7 +81,8 @@ Each medicine gets its own result. Check every rule. If more than one result app
 
 - **Exact cut-offs:** 7 days left is fine; 8 is too early. An appointment exactly 12 months ago is fine; one day more is overdue.
 - **0 refills left is normal.** It means a renewal, not a rejection.
-- **Emergency symptoms still count** when we don't know who the patient is.
+- **Emergency symptoms still count** when we don't know who the patient is, or when the AI fails.
+- **Emergency words are checked twice.** Code also searches the message for words like "chest" or "can't breathe." If it finds one, the message is urgent (U1), even if the AI missed it. This can cause false alarms, such as "no chest pain."
 - **Never guess.** If a drug could match two prescriptions, ask.
 - **Pharmacy not mentioned:** use the one on file and show it to staff.
 - **Cautious choices:** some rules are stricter than real life may be. C2 sends every controlled drug to a clinician, even though federal law allows refills on Schedule III and IV drugs. C4 and C6 also send patients to a clinician when valid refills remain. Real clinics may send these patients straight to the pharmacy, so our results may differ from theirs.
