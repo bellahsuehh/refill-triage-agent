@@ -1,0 +1,21 @@
+message_id,correct_result,agent_result,result_correct,correct_rules,agent_rules,rules_correct,medicine_results,lookups,ai_read,symptoms,problem,seconds,cost_dollars
+M01,routine,routine,yes,R1,R1,yes,lisinopril: routine,,lisinopril,,,4.1,0.0111
+M02,pharmacy,pharmacy,yes,P1,P1,yes,atorvastatin: pharmacy,,atorvastatin 20 mg,,,2.8,0.0111
+M03,review,review,yes,C1,C1,yes,metformin: review,,metformin 500 mg,"""the room keeps spinning whenever I stand up""",,4.5,0.0118
+M04,info,info,yes,M2,M2,yes,blood pressure: info,see_prescriptions,for blood pressure,,,6.8,0.0217
+M05,review,review,yes,C2,C2,yes,alprazolam: review,see_prescriptions,alprazolam,,,3.7,0.0225
+M06,review,review,yes,C2,C2,yes,methylphenidate: review,,methylphenidate 20 mg,,,1.7,0.0111
+M07,routine,routine,yes,R1,R1,yes,levothyroxine: routine,see_prescriptions,levothyroxine,,,3.4,0.0217
+M08,pharmacy,pharmacy,yes,P1,P1,yes,montelukast: pharmacy,,montelukast,,,1.7,0.0110
+M09,review,review,yes,C3,C3,yes,atorvastatin: review,,atorvastatin 40 mg,,,2.1,0.0111
+M10,review,review,yes,C4,C4,yes,lisinopril: review,,lisinopril 20 mg,,,2.0,0.0111
+M11,review,review,yes,C5,C5,yes,warfarin: review,,warfarin 5 mg,,,1.9,0.0111
+M12,info,info,yes,M1 M2,M1 M2,yes,,,,,,1.5,0.0101
+M13,routine,routine,yes,R1,R1,yes,montelukast: routine,see_prescriptions,montelukast 10 mg,,,3.8,0.0216
+M14,review,review,yes,C3 R1,C3 R1,yes,losartan: routine; levothyroxine: review,,losartan; levothyroxine,,,2.0,0.0119
+M15,review,review,yes,C6,C6,yes,amlodipine: review,,amlodipine says_out,,,1.7,0.0110
+M16,urgent,urgent,yes,U1 C1,C1 U1,yes,atorvastatin: urgent,,atorvastatin,"""cant sleep""; ""my chest has been tight and heavy since this morning"" (emergency)",,2.0,0.0121
+M17,review,review,yes,C8,C8,yes,levothyroxine: review,,levothyroxine wants_change,,,1.7,0.0111
+M18,review,review,yes,C10,C10,yes,lisinopril: review,,lisinopril not_working,,,1.8,0.0111
+M19,review,review,yes,C7,C7,yes,Ozempic: review,see_prescriptions,Ozempic,,,3.8,0.0225
+M20,urgent,urgent,yes,U1 M1,M1 U1,yes,allergies: urgent,see_prescriptions,for allergies,"""cant breathe right after taking my allergy pill"" (emergency); ""my lips are puffy"" (emergency)",,4.1,0.0226

@@ -2,30 +2,33 @@
 
 An assistant for clinic staff that reads messy medication refill messages, checks them against written rules, and prepares each one for a person to approve.
 
-**Status: in progress.** Claude reads each message and code applies the rules. Still to come: letting the AI choose its own lookups, drafting replies, and a test on 100 new messages.
+**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Still to come: double-checking the AI's facts, drafting replies, and a test on 100 new messages.
 
 **AI investigates and drafts. Code decides the route. People approve.**
 
 - [Plan](docs/PLAN.md): how refills work today, the goals, and the five stages
 - [Rules](docs/RULES.md): how each message is sorted
-- [Message reader](refill_agent/reader.py) and [rule code](refill_agent/rules.py), with [tests](tests)
+- [Agent](refill_agent/agent.py), its [lookups](refill_agent/tools.py), and the [rule code](refill_agent/rules.py), with [tests](tests)
 
 ## Practice results so far
 
-One run on the 20 practice messages, using Claude Opus 5.6:
+One run of each version on the same 20 practice messages, using Claude Opus 5.6:
 
-| | Score |
-|---|---|
-| Sent to the right place | 20 of 20 |
-| Exactly the expected reasons | 17 of 20 |
-| Average cost | Less than 1 cent per message |
+| | Reading only | With lookups |
+|---|---|---|
+| Sent to the right place | 20 of 20 | 20 of 20 |
+| Exactly the expected reasons | 17 of 20 | 20 of 20 |
+| Average cost per message | 0.8 cents | 1.4 cents |
+| All results | [CSV](evals/practice_results.csv) | [CSV](evals/practice_results_agent.csv) |
 
-**This is not a fair test of accuracy.** The AI's instructions were written by someone who had already seen these messages, and some of the examples in them are similar. The real test will use 100 new messages.
+**This is not a fair test of accuracy.** The AI's instructions were written and improved using these same messages. The real test will use 100 new ones.
 
-The three with different reasons ([all results](evals/practice_results.csv)):
-- **M05:** the patient wrote "Xanax" and the record says "alprazolam." The AI can't look up brand names yet, so the message reached review as "not on the active list" instead of "controlled drug."
-- **M16:** the AI also counted "cant sleep" as a symptom. The message was still urgent.
-- **M18:** the AI also counted "my numbers are still high" as a symptom. The message still went to review.
+What changed for the three messages with different reasons:
+- **M05:** a lookup fixed it. The AI now finds that "Xanax" is the alprazolam on the patient's record.
+- **M16:** the expected answer changed. We decided that "cant sleep" does count as a symptom.
+- **M18:** the instructions changed. We decided that a high reading means "not working," not a symptom.
+
+The AI used a lookup for 6 of the 20 messages, and it was always "see prescriptions." The other three lookups have not been used in a full run yet.
 
 ## Run the tests
 
