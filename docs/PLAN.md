@@ -6,8 +6,6 @@ Medication refill messages are often vague, and sorting them takes clinic staff 
 
 **The project in one sentence:** an assistant for clinic staff that reads messy refill messages, checks them against the clinic's rules, and prepares each one for a person to approve.
 
-**Approving this plan starts Stage 1 only:** a folder and three documents, with no code and nothing on GitHub.
-
 ## How refills work today
 
 **Two words that get mixed up**
@@ -71,7 +69,6 @@ Each medicine gets its own result. If several apply to one medicine, the first o
 - **Zero** requests that needed review or urgent care marked "routine renewal" or "pharmacy can handle it" in the final test
 - At least 90% of 100 new test messages get the correct result
 - Every result shows its reasons, and every mistake is published
-- You can explain every rule without help
 
 These are targets. We report the real numbers even if we miss them. Zero mistakes in 100 fake messages would not prove it is safe for real patients.
 
@@ -119,9 +116,9 @@ Then a person reviews it.
 - A simple word check backs up the AI on urgent symptoms, so one AI miss is less likely to matter.
 - The rule code never relies on the AI's opinion of its own confidence.
 
-**Tools:** Python; `uv` (installs Python and add-ons, already on your Mac); Pydantic (checks that data has the right shape); pytest (runs tests); Claude API (the AI); Streamlit (simple web page).
+**Tools:** Python; `uv` (installs Python and add-ons); Pydantic (checks that data has the right shape); pytest (runs tests); Claude API (the AI); Streamlit (simple web page).
 
-**Web page:** it runs on your own Mac for free, so you don't need to buy a domain (a custom web address). The public version shows saved example results and never calls the AI, so visitors can't run up your bill. Live AI runs happen only on your Mac.
+**Web page:** it shows saved example results and never calls the AI, so it is free to open and needs no API key.
 
 **Secrets:** the real API key goes in `.env`, which is never uploaded. `.env.example` is a blank template that shows others which key they need.
 
@@ -135,7 +132,7 @@ CLAUDE.md              instructions for Claude
 docs/PLAN.md           this overview
 docs/RULES.md          rules in plain English
 data/                  fake patients and messages
-examples/              5 messages with their output, one per result
+examples/              16 messages with their saved results
 refill_agent/          investigating, tools, rules, drafting, activity log
 tests/                 checks on the code
 evals/                 the 100-message test and results
@@ -151,15 +148,14 @@ app.py                 review screen
 
 | Stage | What we make | Move on when |
 |---|---|---|
-| 1. Rules and fake data | Rules document, then 15 patients and 20 practice messages | You can sort all 20 by hand |
-| 2. Rule checks | Code and tests, no AI | Tests pass and you can explain each rule |
-| 3. Add the AI | First simple message reading, then the tools, limits, retry, activity log and reply drafts | The 20 practice messages work and you can explain why the AI chose each tool |
-| 4. Real test | 100 new messages, including urology patients, with answers you checked first | Every mistake is recorded and explained |
+| 1. Rules and fake data | Rules document, then 15 patients and 20 practice messages | All 20 can be sorted by hand |
+| 2. Rule checks | Code and tests, no AI | Tests pass |
+| 3. Add the AI | First simple message reading, then the tools, limits, retry, activity log and reply drafts | The 20 practice messages work |
+| 4. Real test | 100 new messages, including urology patients, with answers a person checked first | Every mistake is recorded and explained |
 | 5. Publish | Review web page with saved results, README, demo, GitHub | A stranger understands it in minutes |
 
-- I explain a short plan before each stage and ask before every commit (saved snapshot) or push (upload to GitHub).
 - Urology messages are invented from general experience. Never copy a real patient's message or details.
-- In Stage 3 you create the API key yourself, set a spending limit, and keep it out of chat and GitHub.
+- The API key has a spending limit and is kept out of GitHub.
 
 ## What the README will include
 
@@ -171,15 +167,11 @@ app.py                 review screen
 
 - **Spot checks:** a person double-checks a few random "routine renewal" messages to catch mistakes nobody noticed.
 
-## Stage 1: what happens after approval
+## Starting rules
 
-1. Create the folder with `docs/PLAN.md`, `docs/RULES.md` and a short `README.md`.
-2. You review the rules and make the choices below.
-3. Only then do we create the fake patients and messages.
+These are made-up examples for a demo, not medical guidance. The current rules are in [RULES.md](RULES.md).
 
-**Starting rules for you to change.** These are made-up examples for a demo, not medical guidance.
-
-| Your choice | Suggested start |
+| Choice | Starting rule |
 |---|---|
 | Too early | More than 7 days of medicine left. Pharmacy if refills remain, otherwise a clinician |
 | Overdue appointment | Not seen in 12 months. Goes to a clinician, even if refills remain |
@@ -192,7 +184,7 @@ Two federal rules behind the controlled-drug choice: Schedule II prescriptions c
 
 ## How we check it works
 
-- **Stage 1:** you sort the 20 messages using only the rules; disagreements show us which rules are unclear.
+- **Stage 1:** a person sorts the 20 messages using only the rules; disagreements show us which rules are unclear.
 - **Stage 2:** `uv run pytest` passes, including the exact cut-offs (such as 7 versus 8 days left).
 - **Stage 3:** practice messages run from start to finish, including a forced AI failure, a failed retry and reaching the 6-tool limit, which must all go to a person.
 - **Stage 4:** the 100 messages stay unused until the final run. If we fix the agent afterwards, we say so and use new messages for any new score.

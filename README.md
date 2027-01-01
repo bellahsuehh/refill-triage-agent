@@ -2,9 +2,19 @@
 
 An assistant for clinic staff that reads messy medication refill messages, checks them against written rules, and prepares each one for a person to approve.
 
-**Status: in progress.** Claude reads each message and chooses its own lookups, then code applies the rules. Code double-checks the AI's facts, and the AI drafts a reply for staff to edit. It has been tested on 100 new messages. Still to come: a review page.
-
 **AI investigates and drafts. Code decides the route. People approve.**
+
+![The review page. Messages are grouped by result, and the chosen message shows its reasons, the patient record and a draft reply.](docs/review-page.jpg)
+
+## How it works
+
+1. **Investigate:** Claude reads the message and chooses its own read-only lookups, such as the patient's prescriptions.
+2. **Double-check:** code checks the AI's facts against the message and the record, and looks for emergency words.
+3. **Decide:** code applies the written rules and picks one of five results: urgent, needs review, needs more info, routine renewal or pharmacy.
+4. **Draft:** Claude writes a reply for staff to edit. Urgent messages get no draft, because staff should call.
+5. **Approve:** a person makes the final decision. Nothing is sent automatically.
+
+On 100 made-up test messages, it sent 99 to the right place and caught all 12 urgent ones. [See the results and every mistake](#test-results).
 
 - [Plan](docs/PLAN.md): how refills work today, the goals, and the five stages
 - [Rules](docs/RULES.md): how each message is sorted
@@ -49,8 +59,28 @@ Earlier practice runs are in [data](data/practice_answers.csv) and [evals](evals
 - **Messages from family members** aren't handled yet. The agent assumes the patient wrote the message.
 - All patients and messages are made up, and nothing has been tested in a clinic.
 
-## Run the tests
+## Try it
 
-To run the tests, install [uv](https://docs.astral.sh/uv/), then run `uv run pytest`. They use pretend AI replies, so they are free and need no API key.
+Install [uv](https://docs.astral.sh/uv/), download this project, and open a terminal in its folder.
+
+**Open the review page.** It shows saved results, so it is free and needs no API key.
+
+```bash
+uv run streamlit run app.py
+```
+
+**Run the tests.** They use pretend AI replies, so they are also free and need no API key.
+
+```bash
+uv run pytest
+```
+
+**Run the agent on a practice message.** This calls Claude and costs about 1 cent. First copy `.env.example` to `.env` and add your own API key. Never upload `.env`.
+
+```bash
+uv run python -m refill_agent.triage M04
+```
+
+Built by a former medical assistant in urology, with help from Claude Code.
 
 > This is a learning project. It uses only fake patients, its rules are made up for the demo, and it is not for real medical use. Never put real patient information in it.

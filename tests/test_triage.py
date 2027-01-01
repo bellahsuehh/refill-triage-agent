@@ -122,6 +122,7 @@ def test_a_safe_draft_is_used():
     PretendClaude("Hi, your refill will be ready soon."),
     PretendClaude("Hi, stop taking it until we call."),
     PretendClaude("Hi, we are reviewing your warfarin."),
+    PretendClaude("Hi, we are working on it. [Staff note: the patient reports blood.]"),
     PretendClaude(""),
     PretendClaude(stop_reason="max_tokens"),
     PretendClaude(error=anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.test"))),
