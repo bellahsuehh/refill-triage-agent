@@ -344,6 +344,278 @@
           "lab": null
         }
       ]
+    },
+    {
+      "patient_id": "P16",
+      "name": "Arthur Bell",
+      "date_of_birth": "1952-03-08",
+      "last_appointment": "2026-08-19",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "tamsulosin",
+          "strength": "0.4 mg",
+          "used_for": "enlarged prostate",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-21",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P17",
+      "name": "Gloria Reyes",
+      "date_of_birth": "1968-11-25",
+      "last_appointment": "2026-07-14",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "oxybutynin",
+          "strength": "5 mg",
+          "used_for": "overactive bladder",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-21",
+          "days_supplied": 30,
+          "refills_left": 2,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P18",
+      "name": "Samuel Ortiz",
+      "date_of_birth": "1949-06-17",
+      "last_appointment": "2026-09-22",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "tamsulosin",
+          "strength": "0.4 mg",
+          "used_for": "enlarged prostate",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-20",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        },
+        {
+          "drug": "finasteride",
+          "strength": "5 mg",
+          "used_for": "enlarged prostate",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-20",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P19",
+      "name": "Ruth Abrams",
+      "date_of_birth": "1957-02-03",
+      "last_appointment": "2026-10-06",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "mirabegron",
+          "strength": "50 mg",
+          "used_for": "overactive bladder",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-22",
+          "days_supplied": 30,
+          "refills_left": 1,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P20",
+      "name": "Derek Mills",
+      "date_of_birth": "1979-08-29",
+      "last_appointment": "2026-06-30",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "testosterone gel",
+          "strength": "1.62%",
+          "used_for": "low testosterone",
+          "controlled": true,
+          "schedule": "III",
+          "last_filled": "2026-11-20",
+          "days_supplied": 30,
+          "refills_left": 2,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P21",
+      "name": "Nadia Hassan",
+      "date_of_birth": "1990-05-14",
+      "last_appointment": "2026-11-10",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "nitrofurantoin",
+          "strength": "100 mg",
+          "used_for": "UTI prevention",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-18",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P22",
+      "name": "Leonard Price",
+      "date_of_birth": "1961-12-01",
+      "last_appointment": "2026-05-20",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "potassium citrate",
+          "strength": "10 mEq",
+          "used_for": "kidney stones",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-09-22",
+          "days_supplied": 90,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": {
+            "name": "Potassium blood",
+            "required_within_days": 365,
+            "last_done": "2025-10-15"
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "P23",
+      "name": "Irene Foster",
+      "date_of_birth": "1946-07-22",
+      "last_appointment": "2026-10-13",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "desmopressin",
+          "strength": "0.2 mg",
+          "used_for": "nighttime urination",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-22",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": {
+            "name": "Sodium blood",
+            "required_within_days": 180,
+            "last_done": "2026-10-01"
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "P24",
+      "name": "Victor Nguyen",
+      "date_of_birth": "1965-09-11",
+      "last_appointment": "2026-04-16",
+      "pharmacy": "Rite Aid, 5th St",
+      "prescriptions": [
+        {
+          "drug": "sildenafil",
+          "strength": "50 mg",
+          "used_for": "erectile dysfunction",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-27",
+          "days_supplied": 30,
+          "refills_left": 0,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P25",
+      "name": "Paul Jensen",
+      "date_of_birth": "1958-01-27",
+      "last_appointment": "2026-09-08",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "tamsulosin",
+          "strength": "0.4 mg",
+          "used_for": "enlarged prostate",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-27",
+          "days_supplied": 30,
+          "refills_left": 1,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P26",
+      "name": "Marcus Webb",
+      "date_of_birth": "1971-10-19",
+      "last_appointment": "2026-08-05",
+      "pharmacy": "CVS, Main St",
+      "prescriptions": [
+        {
+          "drug": "finasteride",
+          "strength": "5 mg",
+          "used_for": "enlarged prostate",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-20",
+          "days_supplied": 30,
+          "refills_left": 3,
+          "expires": "2026-11-30",
+          "lab": null
+        }
+      ]
+    },
+    {
+      "patient_id": "P27",
+      "name": "Joan Pierce",
+      "date_of_birth": "1954-04-06",
+      "last_appointment": "2025-09-10",
+      "pharmacy": "Walgreens, Oak Ave",
+      "prescriptions": [
+        {
+          "drug": "oxybutynin",
+          "strength": "10 mg",
+          "used_for": "overactive bladder",
+          "controlled": false,
+          "schedule": null,
+          "last_filled": "2026-11-20",
+          "days_supplied": 30,
+          "refills_left": 1,
+          "expires": "2027-06-30",
+          "lab": null
+        }
+      ]
     }
   ]
 }

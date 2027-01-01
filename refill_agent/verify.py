@@ -21,6 +21,7 @@ EMERGENCY_PATTERNS = [
     r"\banaphyla|\bthroat (is |feels )?(closing|tight|swell|swollen)",
     r"\b(lips?|face|tongue) (is |are |feels? |got |getting )?(all |so |very |really )?(puffy|swollen|swelling|swelled)",
     r"\bswollen (lips?|face|tongue|throat)\b",
+    r"\b(cant|can ?not|couldnt|unable to|(not|never|havent|hasnt|wasnt|isnt) (been )?able to) (pee|urinate|pass (any )?urine)\b",
     r"\bsuicid|\bself ?harm|\b(kill|hurt|harm|cut)(ing|ting)? myself\b|\bend (my life|it all)\b|\b(dont|do not) want to (live|be alive)\b",
 ]
 

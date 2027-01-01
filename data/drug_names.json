@@ -12,5 +12,13 @@
   {"brand": "Coumadin", "generic": "warfarin", "used_for": "blood clots"},
   {"brand": "Flomax", "generic": "tamsulosin", "used_for": "enlarged prostate"},
   {"brand": "Proscar", "generic": "finasteride", "used_for": "enlarged prostate"},
-  {"brand": "Ditropan", "generic": "oxybutynin", "used_for": "overactive bladder"}
+  {"brand": "Ditropan", "generic": "oxybutynin", "used_for": "overactive bladder"},
+  {"brand": "Myrbetriq", "generic": "mirabegron", "used_for": "overactive bladder"},
+  {"brand": "AndroGel", "generic": "testosterone gel", "used_for": "low testosterone"},
+  {"brand": "Macrobid", "generic": "nitrofurantoin", "used_for": "urinary tract infections"},
+  {"brand": "Urocit-K", "generic": "potassium citrate", "used_for": "kidney stones"},
+  {"brand": "DDAVP", "generic": "desmopressin", "used_for": "nighttime urination"},
+  {"brand": "Viagra", "generic": "sildenafil", "used_for": "erectile dysfunction"},
+  {"brand": "Cialis", "generic": "tadalafil", "used_for": "erectile dysfunction"},
+  {"brand": "Jardiance", "generic": "empagliflozin", "used_for": "diabetes"}
 ]

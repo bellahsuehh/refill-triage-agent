@@ -41,7 +41,7 @@ Each medicine gets its own result. Check every rule. If more than one result app
 
 | Rule | When it applies |
 |---|---|
-| **U1** Emergency symptom | The message mentions chest pain, trouble breathing, fainting, a severe allergic reaction, or thoughts of self-harm |
+| **U1** Emergency symptom | The message mentions chest pain, trouble breathing, fainting, a severe allergic reaction, thoughts of self-harm, or being unable to urinate at all. Trouble starting or a weak stream is C1, not U1 |
 
 ### Needs clinician review
 
@@ -117,7 +117,7 @@ Unless stated otherwise, the patient was seen recently, has 0 refills left and h
 |---|---|---|---|
 | 1 | How many days left is too early? | More than 7 | A simple cut-off for the demo. Real limits vary by insurer |
 | 2 | How long since an appointment is too long? | More than 12 months | One real protocol requires a visit within the past year |
-| 3 | Which symptoms are emergencies? | The five in U1 | Chosen for the demo; they could be life-threatening |
+| 3 | Which symptoms are emergencies? | The six in U1 | Chosen for the demo; they could be life-threatening or need care right away. Being unable to urinate was added from the project owner's urology clinic experience |
 | 4 | Do all controlled drugs go to a clinician? | Yes | Both real protocols keep them out of routine nurse refills |
 | 5 | Out of medicine, refills remain? | Clinician, high priority | They may have missed doses. This is a cautious judgment call; no source covered this exact case |
 | 6 | Too early, refills remain? | Pharmacy | The clinic has nothing to authorize. The pharmacy and insurer usually handle the timing |
