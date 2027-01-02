@@ -17,3 +17,20 @@ Learning project. Plan: docs/PLAN.md. Rules: docs/RULES.md.
 - Keep all keys and other secrets in a `.env` file that is never uploaded
   to GitHub.
 - Report real test results, including mistakes.
+
+## Where things stand
+- Finished and live: https://refill-triage-agent.streamlit.app
+- 16 rules. C11 (stopped taking it) came from a nurse's feedback.
+- The 99 of 100 score is from before C11. Always say so.
+- It checks its own work. It does not learn by itself.
+
+## Money
+- Ask before every paid AI run and give the estimated cost.
+- The public page must never call the AI or use the key.
+
+## Checking changes
+- Free tests: `uv run pytest`
+- See the page: `uv run streamlit run app.py`
+- Write test answers before the AI sees the messages.
+- Never change old test results.
+- Pushing to GitHub also updates the live demo.
