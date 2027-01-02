@@ -19,14 +19,14 @@ from refill_agent.triage import triage
 
 CHOSEN = [
     "T001", "T002", "T003", "T017", "T018", "T035", "T054", "T070",
-    "T076", "T085", "T086", "T089", "T090", "T092", "T097", "T080",
+    "T076", "T085", "T086", "T089", "T090", "T092", "T097", "T080", "S03",
 ]
 SAVED = PROJECT / "examples" / "saved_runs.json"
 
 
 def main() -> None:
     client, records = make_client(), load_records()
-    messages = read_csv(SETS["test"][0])
+    messages = read_csv(SETS["test"][0]) | read_csv(SETS["followup"][0])
 
     def run(message_id: str) -> dict:
         row = messages[message_id]

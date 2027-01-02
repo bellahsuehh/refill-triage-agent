@@ -1,6 +1,6 @@
-# Refill rules (draft 4)
+# Refill rules (draft 5)
 
-> **Made-up rules for a demo, not medical guidance.** No clinician has reviewed them. All patients in this project are fake.
+> **Made-up rules for a demo, not medical guidance.** A urology nurse gave feedback on seven sample messages, but no clinician has approved these rules. All patients in this project are fake.
 
 These rules decide where each refill message goes. The AI only reads the message. Code applies these rules. A person makes the final decision.
 
@@ -57,6 +57,18 @@ Each medicine gets its own result. Check every rule. If more than one result app
 | **C8** Change requested | The patient wants a different dose or drug |
 | **C9** System problem | The AI failed, reached its limit of 6 lookups, still had a mismatch after one retry, or the patient's record is missing something a rule needs |
 | **C10** Not working | The patient says the medicine isn't working, or that their numbers are still high. A high reading is not counted as a symptom |
+| **C11** Stopped taking it | The patient says they stopped taking the medicine, even if refills remain. Running out is C6, and missing a dose or two doesn't count |
+
+**What staff do first for symptoms and stopped medicines**
+
+| What the patient says | Suggested next step |
+|---|---|
+| Any symptom that is not an emergency (C1) | Call the patient to triage, then send to a clinician |
+| Stopped because of symptoms (C11) | Call the patient to triage, then send to a clinician |
+| Stopped because they forgot or chose to (C11) | The nurse checks if it's okay to restart |
+| Stopped, but the reason is missing or is something else (C11) | The nurse asks why they stopped |
+
+The AI reports the reason and the patient's exact words. Code picks the next step. A clinician still approves any renewal.
 
 ### Needs more info
 
@@ -109,6 +121,7 @@ Unless stated otherwise, the patient was seen recently, has 0 refills left and h
 | "refill lisinopril", 40 days left, 2 refills remain | Pharmacy can handle it | P1, marked early |
 | "I ran out of lisinopril yesterday", 2 refills remain | Needs clinician review, high priority | C6 |
 | "need more lisinopril but it isn't working" | Needs clinician review | C10 |
+| "need my lisinopril, I stopped a few weeks ago", 2 refills remain | Needs clinician review | C11, the nurse asks why |
 | "need my losartan and my levothyroxine", 2 levothyroxine refills remain | Losartan: routine renewal. Levothyroxine: pharmacy can handle it. Listed under routine renewal | R1, P1 |
 
 ## Decisions and reasons
@@ -122,6 +135,8 @@ Unless stated otherwise, the patient was seen recently, has 0 refills left and h
 | 5 | Out of medicine, refills remain? | Clinician, high priority | They may have missed doses. This is a cautious judgment call; no source covered this exact case |
 | 6 | Too early, refills remain? | Pharmacy | The clinic has nothing to authorize. The pharmacy and insurer usually handle the timing |
 | 7 | Two medicines with different results? | Each gets its own result; the message is listed by the most serious | A needed renewal is not hidden behind the other medicine's refills |
+| 8 | The patient stopped taking the medicine? | A person looks first, even if refills remain | A urology nurse said the reason matters: a nurse can handle it if they forgot or chose to stop, but symptoms mean talking to a clinician |
+| 9 | What happens first with a symptom that isn't an emergency? | Call the patient to triage | The same nurse said this about burning when urinating. Using it for every symptom was the project owner's choice |
 
 ## Research behind the rules
 

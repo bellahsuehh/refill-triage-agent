@@ -27,7 +27,7 @@ def asks_for(*names, **inputs):
 
 def answers(drug, symptoms=()):
     """A pretend reply where Claude fills in the form."""
-    medicine = dict(drug=drug, used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+    medicine = dict(drug=drug, used_for=None, strength=None, says_out=False, wants_change=False, not_working=False, stopped=None)
     return reply("end_turn", [], Reading(medicines=[medicine], symptoms=list(symptoms)))
 
 

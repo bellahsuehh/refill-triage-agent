@@ -18,7 +18,7 @@ from refill_agent.rules import decide
 
 MARIA_BORN = next(p.date_of_birth for p in load_records().patients if p.name == "Maria Santos")
 REQUEST = httpx2.Request("POST", "https://example.test")
-LISINOPRIL = dict(drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+LISINOPRIL = dict(drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False, stopped=None)
 
 
 class PretendClaude:

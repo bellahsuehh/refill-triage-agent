@@ -44,3 +44,8 @@ def test_every_message_has_an_answer_and_every_model_has_a_price():
     for messages, answers in SETS.values():
         assert read_csv(messages).keys() == read_csv(answers).keys()
     assert set(MODELS.values()) == set(DOLLARS_PER_MILLION_TOKENS)
+
+
+def test_the_followup_messages_all_have_answers():
+    messages, answers = (read_csv(path) for path in SETS["followup"])
+    assert len(messages) == 10 and messages.keys() == answers.keys()

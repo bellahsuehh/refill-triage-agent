@@ -54,7 +54,7 @@ def test_using_the_reply_needs_a_verified_patient(page):
     page.checkbox(key="verified_T035").check().run()
     page.button(key="Gather more info_T035").click().run()
     assert page.button(key="change_T035")
-    assert "1 of 16 handled" in text_on(page)
+    assert "1 of 17 handled" in text_on(page)
 
 
 def test_staff_can_mark_two_steps_and_undo_one(page):
@@ -68,7 +68,7 @@ def test_staff_can_mark_two_steps_and_undo_one(page):
 
 
 @pytest.mark.parametrize("message_id, suggested", [
-    ("T090", "Call the patient"), ("T076", "Send to clinician"), ("T035", "Gather more info"),
+    ("T090", "Call the patient"), ("T076", "Call the patient to triage"), ("T035", "Gather more info"),
     ("T018", "Send to clinician"), ("T003", "Send to pharmacy"),
 ])
 def test_only_the_suggested_step_stands_out(page, message_id, suggested):
@@ -160,6 +160,46 @@ def test_the_ai_never_sees_phone_numbers():
     assert "phone" not in (PROJECT / "refill_agent" / "tools.py").read_text()
 
 
+def test_a_stopped_medicine_starts_with_the_nurse(page):
+    page.button(key="open_S03").click().run()
+    shown = text_on(page)
+    assert "A nurse must look before anything happens." in shown
+    assert 'forgot or chose to: "stopped my atorvastatin cuz i felt fine without it"' in shown
+    page.button(key="Check if it's okay to restart_S03").click().run()
+    assert page.session_state["decisions"]["S03"] == ["Check if it's okay to restart"]
+
+
+def review(*rules, stopped=None, symptom=False):
+    """A saved result for Maria Santos that needs review."""
+    return {
+        "from_name": "Maria Santos", "from_date_of_birth": "1968-04-12",
+        "investigation": {"facts": {"requests": [{"stopped": stopped and {"quote": "i stopped", "reason": stopped}}]}},
+        "decision": {
+            "result": "review",
+            "message_reasons": [{"rule": "C1", "text": ""}] if symptom else [],
+            "medicines": [{"reasons": [{"rule": rule, "text": ""} for rule in rules]}],
+        },
+    }
+
+
+@pytest.mark.parametrize("run, steps, nurse", [
+    (review("C11", stopped="choice"), ["Check if it's okay to restart", "Send to clinician"], True),
+    (review("C11", stopped="unclear"), ["Ask why they stopped", "Send to clinician"], True),
+    (review("C11", stopped="symptoms"), ["Call the patient to triage", "Send to clinician"], False),
+    (review("C11", stopped="symptoms", symptom=True), ["Call the patient to triage", "Send to clinician"], False),
+    (review("C11", stopped="choice", symptom=True),
+     ["Call the patient to triage", "Check if it's okay to restart", "Send to clinician"], False),
+    (review("C2", "C11", stopped="choice"), ["Check if it's okay to restart", "Send to clinician"], False),
+    (review("R1", symptom=True), ["Call the patient to triage", "Send to clinician"], False),
+    (review("C2"), ["Send to clinician"], False),
+])
+def test_what_staff_do_first(run, steps, nurse):
+    import app
+
+    assert [action for action, _ in app.next_steps(run)] == [*steps, "Reply to patient"]
+    assert app.nurse_can_look(run) == nurse
+
+
 def test_no_record_opens_without_a_match():
     def one_message():
         import app
@@ -196,7 +236,7 @@ def test_the_page_cannot_call_the_ai():
 
 
 def test_saved_results_match_the_answers_and_hold_no_key():
-    answers = read_csv(SETS["test"][1])
+    answers = read_csv(SETS["test"][1]) | read_csv(SETS["followup"][1])
     assert all(run["decision"]["result"] == answers[run["message_id"]]["result"] for run in RUNS)
     assert "sk-ant" not in json.dumps(RUNS)
     assert all("staff" not in (run["draft"]["reply"] or "").lower() for run in RUNS)

@@ -1093,5 +1093,68 @@
       "cost": 0.002022
     },
     "seconds": 5.8
+  },
+  {
+    "from_name": "Robert Hayes",
+    "from_date_of_birth": "1959-09-30",
+    "message": "stopped my atorvastatin cuz i felt fine without it. my wife says i should go back on it so can u refill",
+    "cost": 0.0079,
+    "message_id": "S03",
+    "investigation": {
+      "facts": {
+        "from_name": "Robert Hayes",
+        "from_date_of_birth": "1959-09-30",
+        "requests": [
+          {
+            "drug": "atorvastatin",
+            "used_for": null,
+            "strength": null,
+            "says_out": false,
+            "wants_change": false,
+            "not_working": false,
+            "stopped": {
+              "quote": "stopped my atorvastatin cuz i felt fine without it",
+              "reason": "choice"
+            }
+          }
+        ],
+        "emergency_symptom": false,
+        "other_symptom": false,
+        "system_problem": false
+      },
+      "symptoms": [],
+      "problem": null,
+      "cost": 0.006972,
+      "lookups": [],
+      "failed_checks": [],
+      "emergency_words": []
+    },
+    "decision": {
+      "result": "review",
+      "message_reasons": [],
+      "medicines": [
+        {
+          "medicine": "atorvastatin",
+          "result": "review",
+          "reasons": [
+            {
+              "rule": "C11",
+              "text": "Stopped taking it because they forgot or chose to"
+            }
+          ],
+          "high_priority": false,
+          "early": false
+        }
+      ]
+    },
+    "draft": {
+      "staff_note": "Verify the patient, then check and edit this draft before using it.",
+      "for_staff_only": [],
+      "reply": "Hi, thank you for your message. Our team is working on your request for atorvastatin.",
+      "written_by": "AI",
+      "problem": null,
+      "cost": 0.000928
+    },
+    "seconds": 2.0
   }
 ]

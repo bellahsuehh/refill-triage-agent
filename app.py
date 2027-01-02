@@ -54,6 +54,13 @@ NEXT_STEPS = {
         ("Reply to patient", "Use the reply box under their message to let them know."),
     ],
 }
+# What comes first for a symptom or a stopped medicine, from docs/RULES.md. The first one that fits leads the list.
+TRIAGE_CALL = ("Call the patient to triage", "Ask about their symptoms before anyone decides on the refill.")
+STOPPED_STEPS = {
+    "symptoms": TRIAGE_CALL,
+    "unclear": ("Ask why they stopped", "A nurse finds out the reason. Symptoms mean a clinician should look."),
+    "choice": ("Check if it's okay to restart", "They forgot or chose to stop, so a nurse can look first."),
+}
 HOW_IT_WORKS = [  # (step, who does it, what happens)
     ("Investigate.", "AI", "Reads the message and chooses what to look up, such as the patient's prescriptions."),
     ("Double-check.", "Code", "Checks the AI's facts and searches the message for emergency words."),
@@ -277,9 +284,48 @@ def show_list(runs: list[dict], chosen: str) -> None:
                     st.rerun()
 
 
+def stopped_medicines(run: dict) -> list[dict]:
+    """What the patient said about stopping each medicine. Older saved results don't have this."""
+    requests = run["investigation"]["facts"]["requests"]
+    return [request["stopped"] for request in requests if request.get("stopped")]
+
+
+def nurse_can_look(run: dict) -> bool:
+    """True if stopping a medicine, and not because of symptoms, is the only thing that needs review."""
+    decision = run["decision"]
+    rules = {reason["rule"] for medicine in decision["medicines"] for reason in medicine["reasons"]}
+    return (
+        decision["result"] == "review"
+        and not decision["message_reasons"]
+        and "C11" in rules and rules <= {"C11", "R1", "P1"}
+        and all(stopped["reason"] != "symptoms" for stopped in stopped_medicines(run))
+    )
+
+
+def next_steps(run: dict) -> list[tuple[str, str]]:
+    """The suggested steps, in order. Symptoms and stopped medicines put a call or a nurse first."""
+    decision = run["decision"]
+    steps = NEXT_STEPS[decision["result"]]
+    if decision["result"] != "review":
+        return steps
+    reasons = {stopped["reason"] for stopped in stopped_medicines(run)}
+    first = [step for reason, step in STOPPED_STEPS.items() if reason in reasons]
+    if any(reason["rule"] == "C1" for reason in decision["message_reasons"]) and TRIAGE_CALL not in first:
+        first.insert(0, TRIAGE_CALL)
+    phone = phone_number(run)
+    if phone:
+        first = [(action, f"{details} Their number is <b>{phone}</b>.") if action == TRIAGE_CALL[0] else (action, details)
+                 for action, details in first]
+    if nurse_can_look(run):
+        steps = [("Send to clinician", "If the nurse has a concern, or to approve a renewal."), *steps[1:]]
+    return first + steps
+
+
 def show_message(run: dict) -> None:
     decision = run["decision"]
     name, _, action = RESULTS[decision["result"]]
+    if nurse_can_look(run):
+        action = "A nurse must look before anything happens."
     priority = " · High priority" if is_high_priority(run) else ""
 
     st.header(run["from_name"], anchor=False)
@@ -365,11 +411,14 @@ def show_reasons(run: dict) -> None:
         return f"<div class='row'><span>{text}{html.escape(reason['text'] + patient_words(run, reason['rule']))}</span></div>"
 
     rows = [row(reason) for reason in decision["message_reasons"]]
-    for medicine in decision["medicines"]:
+    for request, medicine in zip(run["investigation"]["facts"]["requests"], decision["medicines"]):
+        stopped = request.get("stopped")
         about = medicine["medicine"].capitalize()
         if len(decision["medicines"]) > 1:  # each medicine has its own result
             about += f" ({RESULTS[medicine['result']][0].lower()})"
-        rows += [row(reason, about) for reason in medicine["reasons"]]
+        for reason in medicine["reasons"]:
+            quote = f': "{stopped["quote"]}"' if reason["rule"] == "C11" and stopped else ""
+            rows.append(row(reason | {"text": reason["text"] + quote}, about))
     for detail in draft["for_staff_only"]:
         rows.append(f"<div class='row'><span><b>Staff only, not in the reply:</b> {html.escape(detail)}</span></div>")
     st.html(f"<div class='record'><h3>{WHY[decision['result']]}</h3>{''.join(rows)}</div>")
@@ -479,7 +528,7 @@ def score_table() -> str:
     return f"""<div class="record"><h3>How it did on 100 new messages</h3>
         <table><tr><th>AI model</th><th>Right place</th><th>Urgent caught</th><th>Cost</th></tr>{rows}</table>
         <div class="past">This agent uses Sonnet 5.6. All the messages are made up, and each model ran once,
-        so this does not prove it is safe for real patients.</div></div>"""
+        so this does not prove it is safe for real patients. These scores are from before the rule about stopped medicines was added.</div></div>"""
 
 
 def show_inside(run: dict) -> None:
@@ -501,12 +550,13 @@ def show_inside(run: dict) -> None:
 def show_next_steps(run: dict, result: str) -> None:
     """The suggested steps and the buttons for them. The reply has its own box under the message."""
     message_id = run["message_id"]
-    steps = NEXT_STEPS[result]
+    steps = next_steps(run)
     suggested = steps[0][0]
     phone = phone_number(run)
     if result == "urgent" and phone:
         steps = [(suggested, f"Their number is <b>{phone}</b>. This could be an emergency.")]
     choices = ["Call the patient", "Send to clinician"] if result == "urgent" else ["Send to clinician", "Send to pharmacy"]
+    choices += [action for action, _ in steps if action not in (*choices, "Reply to patient", "Gather more info")]
     choices.sort(key=lambda choice: choice != suggested)  # the suggested one comes first
     verified = message_id in st.session_state.verified
     done = st.session_state.decisions.setdefault(message_id, [])

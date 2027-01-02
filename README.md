@@ -6,7 +6,7 @@ An assistant for clinic staff that reads messy medication refill messages, check
 
 **[Try the live demo](https://refill-triage-agent.streamlit.app)** (made-up patients, free, nothing to install; it may take a moment to wake up)
 
-![The review page. Messages are grouped by result, and the chosen message shows its reasons, the patient record and a draft reply.](docs/review-page.jpg)
+![The review page. Messages are grouped by result, and the chosen message shows its reasons, the patient record, a draft reply and the suggested next steps.](docs/review-page.jpg)
 
 ## How it works
 
@@ -18,7 +18,7 @@ An assistant for clinic staff that reads messy medication refill messages, check
 4. **Draft:** Claude writes a reply for staff to edit. Urgent messages get no draft, because staff should call.
 5. **Approve:** a person makes the final decision. Nothing is sent automatically.
 
-On 100 made-up test messages, it sent 99 to the right place and caught all 12 urgent ones. [See the results and every mistake](#test-results).
+On 100 made-up test messages, it sent 99 to the right place and caught all 12 urgent ones. That was before a nurse's feedback led to [one more rule](#what-changed-after-a-nurses-feedback). [See the results and every mistake](#test-results).
 
 - [Plan](docs/PLAN.md): how refills work today, the goals, and the five stages
 - [Rules](docs/RULES.md): how each message is sorted
@@ -59,7 +59,21 @@ It has limited freedom on purpose. It can only read records. It can't change the
 
 **Why the answers were locked first.** I checked the correct answer for all 100 messages before any AI saw them, so the results couldn't change what counted as right.
 
+## What changed after a nurse's feedback
+
+I tried a long, messy message from a patient who had stopped taking their medicine because of headaches. The agent sent it to a clinician, but never told staff that the patient had stopped. I then showed a urology nurse seven made-up messages and asked how their clinic would handle them.
+
+- **Five matched** what the agent already did.
+- **Burning when urinating:** the nurse would call the patient to triage first. The page now suggests that for every symptom that isn't an emergency. Using it for all of them was my choice.
+- **Stopped taking a medicine:** the nurse said it depends on why. That became a new rule, C11. If they forgot or chose to stop, a nurse looks first. If symptoms made them stop, staff call the patient and a clinician looks.
+
+I then ran 10 new messages, with the answers written first. All 10 went to the right place for the right reasons ([messages](evals/followup_messages.csv), [answers](evals/followup_answers.csv), [results](evals/results/followup_sonnet.csv)). Without the new rule, two of those patients would have gone straight to the pharmacy and two would have been treated as routine renewals.
+
+This is a small check, not proof. AI wrote nine of the messages and all 10 answers, and the tenth is the message that showed the problem. One nurse's feedback is helpful, but it isn't clinical approval.
+
 ## Test results
+
+These scores are from before rule C11 was added. The 100 messages have not been run again since.
 
 One run of each model on the same 100 new messages. The project owner checked the answers, and they were locked before any AI saw the messages.
 

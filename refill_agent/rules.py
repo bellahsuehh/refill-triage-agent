@@ -7,6 +7,7 @@ hold every medicine in the message. Each rule keeps its name from RULES.md.
 
 from datetime import date
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -34,6 +35,20 @@ RESULT_FOR_LETTER = {
 }
 
 
+STOPPED_BECAUSE = {  # C11
+    "symptoms": "Stopped taking it because of symptoms",
+    "choice": "Stopped taking it because they forgot or chose to",
+    "unclear": "Stopped taking it, and the reason isn't clear",
+}
+
+
+class Stopped(BaseModel):
+    """The patient stopped taking a medicine. What staff do first depends on why."""
+
+    quote: str
+    reason: Literal["symptoms", "choice", "unclear"]
+
+
 class DrugRequest(BaseModel):
     """One medicine the patient asked for, by name or by what it treats."""
 
@@ -43,6 +58,7 @@ class DrugRequest(BaseModel):
     says_out: bool = False
     wants_change: bool = False
     not_working: bool = False
+    stopped: Stopped | None = None
 
 
 class MessageFacts(BaseModel):
@@ -153,10 +169,12 @@ def check_message(facts: MessageFacts) -> list[Reason]:
 
 def check_request(request: DrugRequest) -> list[Reason]:
     """Rules about what the patient said about one medicine."""
+    stopped = request.stopped
     return reasons_for([
         (request.says_out, "C6", "Says they are out of it"),
         (request.wants_change, "C8", "Wants a different dose or drug"),
         (request.not_working, "C10", "Says it isn't working"),
+        (stopped is not None, "C11", STOPPED_BECAUSE[stopped.reason] if stopped else ""),
     ])
 
 

@@ -46,7 +46,7 @@ def find_problems(message: str, reading: Reading, lookups: list[Lookup]) -> list
     problems = [
         f'The symptom quote "{symptom.quote}" is not in the message'
         for symptom in reading.symptoms
-        if not simplify(symptom.quote) or simplify(symptom.quote) not in simplify(message)
+        if not is_quoted(symptom.quote, message)
     ]
     named = {medicine.drug.lower() for medicine in reading.medicines if medicine.drug}
     wants_all = bool(re.search(r"\b(both|all|each)\b", simplify(message)))
@@ -63,6 +63,9 @@ def check_medicine(
     number = re.search(r"[\d.]+", medicine.strength or "")
     if medicine.strength and (not number or number.group() not in re.findall(r"\d+(?:\.\d+)?", message)):
         problems.append(f'The strength "{medicine.strength}" is not in the message')
+
+    if medicine.stopped and not is_quoted(medicine.stopped.quote, message):
+        problems.append(f'The quote about stopping "{medicine.stopped.quote}" is not in the message')
 
     drug = medicine.drug
     if drug is None or is_named(drug, message):
@@ -85,6 +88,10 @@ def check_medicine(
             if uses:
                 guess = f'"{drug}" is a guess: more than one medicine on the record treats {uses[0]}'
     return [*problems, guess or f'The medicine "{drug}" did not come from the message or a lookup']
+
+
+def is_quoted(quote: str, message: str) -> bool:
+    return bool(simplify(quote)) and simplify(quote) in simplify(message)
 
 
 def is_named(drug: str, message: str) -> bool:

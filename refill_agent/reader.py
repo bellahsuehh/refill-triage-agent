@@ -7,6 +7,7 @@ is marked as a system problem, and rule C9 sends it to a person.
 
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import anthropic
 from dotenv import dotenv_values
@@ -45,6 +46,15 @@ class Symptom(BaseModel):
     )
 
 
+class StoppedTaking(BaseModel):
+    quote: str = Field(description="The patient's exact words about stopping, copied from the message")
+    reason: Literal["symptoms", "choice", "unclear"] = Field(
+        description="'symptoms' if they stopped because of a symptom or side effect; also list it under symptoms. "
+        "'choice' if they forgot to take it or decided to stop, such as not feeling like it or feeling fine. "
+        "'unclear' if they give no reason or any other reason. Do not guess."
+    )
+
+
 class RequestedMedicine(BaseModel):
     drug: str | None = Field(
         description="The medicine's name with spelling fixed, such as 'lisinopril'. Null if the patient did not name it."
@@ -61,6 +71,10 @@ class RequestedMedicine(BaseModel):
     wants_change: bool = Field(description="True if the patient asks for a different dose or a different medicine.")
     not_working: bool = Field(
         description="True if the patient says this medicine is not working, or that their numbers are still high."
+    )
+    stopped: StoppedTaking | None = Field(
+        description="Only if the patient says they stopped taking this medicine or have not been taking it. "
+        "Null otherwise, including when they only ran out, or missed a dose or two."
     )
 
 

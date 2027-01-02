@@ -2,6 +2,7 @@
 
     uv run python -m evals.run practice haiku
     uv run python -m evals.run test opus
+    uv run python -m evals.run followup sonnet   (messages for rule C11)
 
 This uses your API key and costs money. It stops starting new messages once it
 has spent --max-dollars, and it never replaces results that are already saved.
@@ -24,6 +25,7 @@ PROJECT = Path(__file__).parent.parent
 SETS = {
     "practice": (PROJECT / "data" / "practice_messages.csv", PROJECT / "data" / "practice_answers.csv"),
     "test": (PROJECT / "evals" / "test_messages.csv", PROJECT / "evals" / "test_answers.csv"),
+    "followup": (PROJECT / "evals" / "followup_messages.csv", PROJECT / "evals" / "followup_answers.csv"),
 }
 MODELS = {"opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5"}
 NEEDS_A_CLINICIAN_FIRST = {"urgent", "review"}
@@ -54,6 +56,7 @@ def compare(message: dict, answer: dict, investigation: Investigation, decision:
         "medicines_correct": yes(not expected_split or sorted(expected_split.split("; ")) == sorted(split.split("; "))),
         "lookups": "; ".join(lookup.tool for lookup in investigation.lookups),
         "symptoms": "; ".join(f'"{s.quote}"{" (emergency)" if s.emergency else ""}' for s in investigation.symptoms),
+        "stopped": "; ".join(f'"{r.stopped.quote}" ({r.stopped.reason})' for r in investigation.facts.requests if r.stopped),
         "emergency_words": "; ".join(investigation.emergency_words),
         "failed_checks": "; ".join(investigation.failed_checks),
         "problem": investigation.problem or "",

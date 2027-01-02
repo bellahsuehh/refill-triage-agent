@@ -144,7 +144,7 @@ def test_all_standard_wording_passes_its_own_safety_check():
 
 
 def test_the_log_records_the_run_without_the_name(tmp_path):
-    medicine = dict(drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+    medicine = dict(drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False, stopped=None)
     client = PretendClaude(form=Reading(medicines=[medicine], symptoms=[]))
     log = tmp_path / "logs" / "activity.jsonl"
     for _ in range(2):

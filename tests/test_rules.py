@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from refill_agent.records import Lab, Patient, Prescription, Records, load_records
-from refill_agent.rules import DrugRequest, MessageFacts, decide
+from refill_agent.rules import DrugRequest, MessageFacts, Stopped, decide
 
 DATA = Path(__file__).parent.parent / "data"
 TODAY = date(2026, 12, 15)
@@ -151,6 +151,14 @@ def test_review_beats_remaining_refills(changes, rule):
     assert rule in decision.rules
 
 
+@pytest.mark.parametrize("reason", ["symptoms", "choice", "unclear"])
+@pytest.mark.parametrize("refills", [0, 2])
+def test_a_stopped_medicine_goes_to_a_person_even_with_refills(reason, refills):
+    decision = run(refills_left=refills, request=drug("lisinopril", stopped=Stopped(quote="i stopped", reason=reason)))
+    assert decision.result == "review"
+    assert decision.rules == ["C11"]
+
+
 @pytest.mark.parametrize("missing", ["controlled", "last_filled", "days_supplied", "refills_left", "expires", "last_appointment"])
 def test_missing_record_details_go_to_review(missing):
     assert run(**{missing: None}).rules == ["C9"]
@@ -218,6 +226,7 @@ def test_a_needed_renewal_is_not_hidden_by_the_other_medicines_refills():
     dict(says=dict(says_out=True)),
     dict(says=dict(wants_change=True)),
     dict(says=dict(not_working=True)),
+    dict(says=dict(stopped=Stopped(quote="i stopped", reason="choice"))),
 ])
 def test_a_problem_with_one_medicine_holds_only_that_medicine(change):
     decision, medicines = run_two(**change)

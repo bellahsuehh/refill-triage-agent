@@ -1,0 +1,11 @@
+message_id,result,high_priority,rules,medicine_results,stop_reason,reason,written_by,checked
+S01,review,no,C11,,unclear,"Stopped, with no reason given. 2 refills remain",AI,no
+S02,review,no,C11,,choice,Stopped because they forgot,AI,no
+S03,review,no,C11,,choice,Stopped because they chose to. 2 refills remain,AI,no
+S04,review,no,C1 C11,,symptoms,Stopped because of dizziness,AI,no
+S05,review,no,C1 C8 C11 M2,,symptoms,Stopped because of headaches and wants the old version. Two medicines fit. This message is how we found the gap,AI,no
+S06,review,yes,C6,,,Ran out. That is not the same as stopping,AI,no
+S07,routine,no,R1,,,One missed dose is not stopping,AI,no
+S08,routine,no,R1,,,The stopped medicine is not the one they want,AI,no
+S09,urgent,no,C11 U1,,unclear,Passed out. The emergency wins,AI,no
+S10,review,no,C11 R1,finasteride: routine; tamsulosin: review,choice,Only the tamsulosin was stopped,AI,no

@@ -18,7 +18,7 @@ ONE_FOR_THYROID = [dict(drug="levothyroxine", strength="50 mcg", used_for="thyro
 
 
 def problems(message, drug=None, strength=None, quote=None, lookups=()):
-    medicine = dict(drug=drug, used_for=None, strength=strength, says_out=False, wants_change=False, not_working=False)
+    medicine = dict(drug=drug, used_for=None, strength=strength, says_out=False, wants_change=False, not_working=False, stopped=None)
     symptoms = [dict(quote=quote, emergency=False)] if quote is not None else []
     return find_problems(message, Reading(medicines=[medicine], symptoms=symptoms), list(lookups))
 
@@ -69,7 +69,7 @@ def test_bad_answers_are_caught(message, details, problem):
     ("my blood pressure medicine", ["amlodipine", "losartan"], False),
 ])
 def test_naming_two_medicines_is_a_guess_unless_the_patient_asked_for_both(message, named, allowed):
-    blank = dict(used_for=None, strength=None, says_out=False, wants_change=False, not_working=False)
+    blank = dict(used_for=None, strength=None, says_out=False, wants_change=False, not_working=False, stopped=None)
     reading = Reading(medicines=[dict(drug=drug) | blank for drug in named], symptoms=[])
     found = find_problems(message, reading, [looked_up("see_prescriptions", TWO_FOR_PRESSURE)])
     assert (found == []) == allowed
@@ -98,3 +98,13 @@ def test_practice_messages_raise_an_alarm_only_when_urgent():
 
     alarms = {key for key, row in read("practice_messages.csv").items() if emergency_words(row["message"])}
     assert alarms == {key for key, row in read("practice_answers.csv").items() if row["result"] == "urgent"}
+
+
+@pytest.mark.parametrize("quote, found", [("I've stopped taking it", True), ("it made me sick", False), ("", False)])
+def test_the_quote_about_stopping_must_be_in_the_message(quote, found):
+    medicine = dict(
+        drug="lisinopril", used_for=None, strength=None, says_out=False, wants_change=False, not_working=False,
+        stopped=dict(quote=quote, reason="unclear"),
+    )
+    reading = Reading(medicines=[medicine], symptoms=[])
+    assert (find_problems("Ive stopped taking it, refill lisinopril", reading, []) == []) == found
