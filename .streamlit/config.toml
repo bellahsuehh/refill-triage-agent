@@ -6,8 +6,9 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#6b3f5e"
+primaryColor = "#1f5582"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5edf2"
-textColor = "#2a2228"
-font = "'Helvetica Neue', Helvetica, Arial, sans-serif"
+secondaryBackgroundColor = "#f0f4f8"
+textColor = "#1f2933"
+font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+codeFont = "ui-monospace, Menlo, Consolas, monospace"
