@@ -110,6 +110,10 @@ h1, h2 {font-size: 1.25rem !important; line-height: 1.25 !important; font-weight
 /* The top bar and the tabs */
 .st-key-title {gap: .15rem; padding: .7rem 1rem; background: var(--blue); border-radius: 6px 6px 0 0;}
 .st-key-title h1, .demo {color: white !important;}
+/* Streamlit's website adds its own links at the top right, which overlap the title bar, so they are hidden.
+   "How it works" links to the code. The page can scroll far enough to clear the badges at the bottom right. */
+[data-testid="stToolbarActions"] {display: none;}
+.stTabs [role="tabpanel"]:has(.diagram) {padding-bottom: 3.5rem;}
 [data-testid="stHeading"] [data-testid="stMarkdownContainer"] {margin-bottom: 0;}
 .demo {margin: 0;}
 .stTabs {border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; background: white; overflow: hidden;}
@@ -179,7 +183,7 @@ h1, h2 {font-size: 1.25rem !important; line-height: 1.25 !important; font-weight
 }
 .about dt {color: var(--soft); font-weight: 400;}
 .about dd {margin: 0;}
-.st-key-work {gap: 1.1rem; padding: 1.1rem 1.25rem;}
+.st-key-work {gap: 1.1rem; padding: 1.1rem 1.25rem 3.75rem;}
 /* The result and the reasons for it, together in one box */
 .why {
     padding: .8rem 1rem; border: 1px solid color-mix(in srgb, var(--tone) 40%, white); border-radius: 6px;
@@ -294,7 +298,7 @@ h1, h2 {font-size: 1.25rem !important; line-height: 1.25 !important; font-weight
 
 /* On a phone, the list comes first and an opened message covers the screen (see PHONE_OPEN and PHONE_LIST) */
 @media (max-width: 768px) {
-    .stMainBlockContainer {padding: 0 0 2rem;}
+    .stMainBlockContainer {padding: 0 0 4rem;}
     .st-key-title, .stTabs {border-radius: 0; border-left: 0; border-right: 0;}
     .st-key-inbox {gap: 0;}
     .st-key-show [role="radiogroup"] {grid-template-columns: 1fr 1fr;}
