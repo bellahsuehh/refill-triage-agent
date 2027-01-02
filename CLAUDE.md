@@ -9,6 +9,17 @@ Learning project. Plan: docs/PLAN.md. Rules: docs/RULES.md.
   edits or steps in an approved plan.
 - Ask before every commit or push.
 
+## One chat edits at a time
+- Before the first edit for each request, check whether another chat is
+  working in this folder (list the sessions if you can), and run
+  `git status` to look for changes this chat didn't make.
+- If you find either one, stop. Warn the user in plain words, name the other
+  chat or the changed files, and do not edit, commit or push.
+- Do this even if the user already said yes to the edit. Continue only after
+  the other chat is finished and the user confirms its changes are okay.
+- If you can't check for other chats, say so and ask the user first.
+- Reading files and answering questions is always fine.
+
 ## Project rules
 - AI investigates and drafts. Code decides the route. People approve.
 - docs/RULES.md is the source of truth. Don't invent or change rules.

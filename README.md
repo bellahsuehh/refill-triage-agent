@@ -39,7 +39,7 @@ On 100 made-up test messages, it sent 99 to the right place and caught all 12 ur
 It has limited freedom on purpose. It can only read records. It can't change them, approve a refill or send a message.
 
 **Why there are two loops**
-- **The lookup loop** is there because one look isn't always enough. It stops at 6 lookups, so a confusing message can't run up time and cost.
+- **The lookup loop** is there because one look isn't always enough. It stops at 6 lookups or about 5 cents per message, so a confusing message can't run up time and cost. Either way, a person takes over.
 - **The check loop** is there because AI can sound sure and still be wrong. Code compares its answer with the message and the record. If something doesn't match, the AI is told what was wrong and gets one more try. After that, the message goes to a person, because guessing again isn't safer.
 
 **Why some parts are AI and some are code**
@@ -104,6 +104,23 @@ Every one of these mistakes sent the message to a person for review or a questio
 - There were only 12 urgent messages. Catching all 12 does not prove it would catch every emergency.
 
 Earlier practice runs are in [data](data/practice_answers.csv) and [evals](evals). Those 20 messages were used to improve the agent, so they are not a fair score.
+
+## How it compares with published guides
+
+I chose these points from guides by Anthropic ([building agents](https://www.anthropic.com/engineering/building-effective-agents), [testing agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)) and OpenAI ([building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)). This is my own review, not a certification.
+
+| Guidance | From | Status |
+|---|---|---|
+| Use an agent only when simpler automation won't work | Both | ✅ Patients' messages are messy |
+| Keep the design simple | Anthropic | ✅ One agent, four read-only tools |
+| Show how it reached its answer | Anthropic | ✅ A reason for every result |
+| Set stopping limits | Both | ✅ 6 lookups, one retry, about 5 cents per message before the draft reply |
+| Use layers of safety checks | OpenAI | ✅ AI, code and a person |
+| Keep a person in charge of risky actions | OpenAI | ✅ A person approves everything |
+| Start with a strong model, then try cheaper ones | OpenAI | ✅ Compared three models |
+| Start testing with 20 to 50 tasks | Anthropic | ✅ 100 messages |
+| Run each test several times | Anthropic | ⬜ Not yet, each model ran once |
+| Test with real users | OpenAI | ⬜ Not yet, one nurse gave feedback |
 
 ## Known limitations
 

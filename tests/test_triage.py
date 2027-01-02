@@ -60,6 +60,11 @@ def draft(client, known, message="refill please"):
     (facts("Maria Santos", dict(drug="lisinopril")), "my lisinopril", "working on your request for lisinopril"),
     (facts("Robert Hayes", dict(drug="atorvastatin")), "my atorvastatin", "contact your pharmacy about your refill of atorvastatin"),
     (facts("Carlos Mendez", dict(drug="montelukast")), "my montelukast", "insurance might not cover"),
+    (facts("Tom Becker", dict(drug="oxycodone")), "refill oxycodone", "We received your request about oxycodone. Our care team needs to review it"),
+    (facts("Victor Nguyen", dict(drug="sildenafil", wants_change=True)), "switch sildenafil", "your request to change your medicine."),
+    (facts("Paul Jensen", dict(drug="tamsulosin"), other_symptom=True), "tamsulosin, blood in urine", "call you at the number we have on file"),
+    (facts("Paul Jensen", dict(drug="tamsulosin", stopped=dict(quote="made me dizzy", reason="symptoms"))), "tamsulosin", "will call you"),
+    (facts("James Lee", dict(drug="tamsulosin"), other_symptom=True, from_date_of_birth=None), "tamsulosin", "best phone number"),
 ])
 def test_points_fit_the_result(known, message, expected):
     assert expected in points(known, message)
@@ -76,6 +81,36 @@ def test_record_details_never_reach_the_draft(known, secrets):
     for secret in secrets:
         assert secret not in str(client.sent)
         assert secret not in result.reply
+
+
+@pytest.mark.parametrize("known, message", [
+    (facts("Tom Becker", dict(drug="oxycodone")), "oxycodone"),
+    (facts("Maria Santos", dict(drug="lisinopril"), dict(drug="hydrochlorothiazide")), "lisinopril and hydrochlorothiazide"),
+    (facts("Paul Jensen", dict(drug="tamsulosin"), other_symptom=True), "tamsulosin"),
+    (facts("Victor Nguyen", dict(drug="sildenafil", wants_change=True)), "sildenafil"),
+])
+def test_review_replies_never_sound_like_a_yes(known, message):
+    assert decide(known, RECORDS).result == "review"
+    assert "working on" not in points(known, message)
+    result = draft(PretendClaude("Hi, our team is working on your request."), known, message)
+    assert result.written_by == "standard wording"
+    assert "working on" not in result.reply
+
+
+def test_two_medicines_in_review_read_naturally():
+    both = facts("Maria Santos", dict(drug="lisinopril"), dict(drug="hydrochlorothiazide"))
+    assert "about lisinopril and hydrochlorothiazide." in points(both, "lisinopril and hydrochlorothiazide")
+
+
+def test_telling_a_patient_to_change_medicine_is_still_blocked():
+    assert unsafe("Hi, please change your medicine.", "switch")
+    assert unsafe("Hi, we received your request to change your medicine.", "switch") is None
+
+
+def test_a_reply_about_a_symptom_leaves_out_the_refill_and_the_number():
+    paul = facts("Paul Jensen", dict(drug="tamsulosin"), other_symptom=True)
+    said = points(paul, "tamsulosin, blood in urine")
+    assert "tamsulosin" not in said and "blood" not in said and "555" not in said
 
 
 def test_staff_see_the_record_details():
@@ -131,7 +166,10 @@ def test_unsafe_or_failed_drafts_use_standard_wording(client):
     result = draft(client, facts("Aisha Rahman", dict(drug="alprazolam")))
     assert result.written_by == "standard wording"
     assert result.problem
-    assert result.reply == "Hi, thank you for your message. Our team is working on your request for your medicine."
+    assert result.reply == (
+        "Hi, thank you for your message. We received your request about your medicine. "
+        "Our care team needs to review it before we can decide on next steps."
+    )
 
 
 def test_all_standard_wording_passes_its_own_safety_check():
@@ -139,8 +177,12 @@ def test_all_standard_wording_passes_its_own_safety_check():
         ("Tom Becker", [dict(used_for="blood pressure")], "my bp pill"), ("James Lee", [], "my meds"),
         ("Maria Santos", [dict(drug="lisinopril")], "lisinopril"), ("Carlos Mendez", [dict(drug="montelukast")], "montelukast"),
         ("Aisha Rahman", [dict(drug="alprazolam")], "xanax"),
+        ("Victor Nguyen", [dict(drug="sildenafil", wants_change=True)], "switch sildenafil"),
     ]:
-        assert unsafe(points(facts(name, *requests), message), message) is None
+        known = facts(name, *requests)
+        for known in (known, known.model_copy(update={"other_symptom": True})):
+            in_review = decide(known, RECORDS).result == "review"
+            assert unsafe(points(known, message), message, in_review) is None
 
 
 def test_the_log_records_the_run_without_the_name(tmp_path):

@@ -104,6 +104,8 @@ The AI reports the reason and the patient's exact words. Code picks the next ste
 - **Urgent messages get no draft.** Staff see "Call this patient now."
 - **Drafts never include anything from the patient's record,** such as a medicine or pharmacy the patient didn't mention. A matching name and birth date is not proof of who sent the message. Staff see those details separately and verify the patient first.
 - **Drafts never give medical advice** or promise a refill, an approval or a time.
+- **Replies to messages that need review never sound like a yes.** They say the request was received and the care team needs to review it. If the patient asked to switch, the reply says "your request to change your medicine."
+- **For a symptom that isn't an emergency,** the reply says someone will call, using the number on file, without showing the number or repeating the symptom. If there is no number on file, it asks for one. Staff should only send it if they are going to call.
 - **Staff check and edit every draft.** The system never sends anything.
 
 ## Examples

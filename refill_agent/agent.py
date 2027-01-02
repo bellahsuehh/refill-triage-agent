@@ -23,6 +23,7 @@ from refill_agent.verify import Lookup, emergency_words, find_problems
 
 MAX_LOOKUPS = 6
 MAX_RETRIES = 1
+MAX_COST = 0.05  # dollars per message. The most expensive test message cost 2.7 cents with Sonnet and 4 with Opus.
 
 AGENT_INSTRUCTIONS = f"""\
 {INSTRUCTIONS}
@@ -77,6 +78,9 @@ def investigate(
         return finish(send_to_a_person(problem, from_name, from_date_of_birth, cost))
 
     while True:
+        # The cost is only known after each answer, so the last answer can go a little over.
+        if cost >= MAX_COST:
+            return give_up("This message reached its cost limit")
         try:
             response = client.messages.parse(
                 model=model,

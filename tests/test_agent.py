@@ -9,7 +9,7 @@ import anthropic
 import httpx2
 import pytest
 
-from refill_agent.agent import MAX_LOOKUPS, investigate
+from refill_agent.agent import MAX_COST, MAX_LOOKUPS, investigate
 from refill_agent.reader import Reading
 from refill_agent.records import load_records
 from refill_agent.rules import decide
@@ -107,6 +107,29 @@ def test_a_failure_halfway_goes_to_a_person(failure):
     assert result.problem
     assert result.cost >= 0.003
     assert decide(result.facts, RECORDS).result == "review"
+
+
+def expensive(answer):
+    """The same pretend reply, but long enough to use up the whole cost limit."""
+    answer.usage = SimpleNamespace(input_tokens=int(MAX_COST / 2 * 1_000_000), output_tokens=0)
+    return answer
+
+
+def test_the_cost_limit_sends_the_message_to_a_person():
+    result, client = run(expensive(asks_for("see_prescriptions")), answers("alprazolam"))
+    assert len(client.sent) == 1  # it stopped before paying for another answer
+    assert result.problem == "This message reached its cost limit"
+    assert decide(result.facts, RECORDS).result == "review"
+
+
+def test_an_emergency_is_urgent_even_at_the_cost_limit():
+    result, _ = run(expensive(asks_for("see_prescriptions")), message="refill xanax, my chest hurts")
+    assert decide(result.facts, RECORDS).result == "urgent"
+
+
+def test_a_finished_answer_is_kept_even_if_it_was_expensive():
+    result, _ = run(expensive(answers("xanax")))
+    assert result.problem is None
 
 
 def test_name_is_not_sent_to_claude():

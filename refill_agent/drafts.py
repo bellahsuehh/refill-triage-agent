@@ -29,7 +29,7 @@ draft before it is used.
 Say only what is in the points you are given, in two to four friendly, plain
 sentences. Start with "Hi," and do not use the patient's name or sign it.
 
-- Do not give medical advice or comment on symptoms.
+- Do not give medical advice, comment on symptoms, or repeat what symptom the patient mentioned.
 - Do not promise a refill, an approval or a time.
 - Do not add reasons, medicines or steps that are not in the points.
 - If a point says "your medicine", you may use the patient's own words for it, but never guess its name.
@@ -45,9 +45,14 @@ UNSAFE_WORDING = [
     r"\bapproved\b|\bguarantee|\bpromise",
     r"(\bwill|'ll) (be )?(refill|approve|send|sent|ready|renew)",
     r"\b(has|have) been (refilled|renewed|sent)",
-    r"\b(stop|start|keep|continue|skip|avoid|try) (taking|using)\b|\b(increase|reduce|lower|raise|double|change) your (dose|medic)",
+    r"\b(stop|start|keep|continue|skip|avoid|try) (taking|using)\b|(?<!request to )\b(increase|reduce|lower|raise|double|change) your (dose|medic)",
     r"\b(you should|you can|please) (take|stop|rest|drink|eat)\b|\bside effects?\b|\b(is|are|it's) (normal|safe|nothing to worry)",
 ]
+
+
+# Wording that sounds like a yes. It is fine for a routine renewal, but not for a message a person must review first.
+SOUNDS_LIKE_YES = r"\b(working on|processing|taking care of)\b"
+NEEDS_REVIEW = "Our care team needs to review it before we can decide on next steps."
 
 
 class Draft(BaseModel):
@@ -94,7 +99,7 @@ def draft_reply(
     reply = "".join(block.text for block in response.content if block.type == "text").strip()
     if response.stop_reason != "end_turn" or not reply:
         return use_standard(f"Claude did not finish the draft ({response.stop_reason})", cost)
-    if problem := unsafe(reply, message=message):
+    if problem := unsafe(reply, message=message, in_review=decision.result == Result.REVIEW):
         return use_standard(problem, cost)
     return Draft(staff_note=note, for_staff_only=details, reply=reply, written_by="AI", cost=cost)
 
@@ -102,14 +107,17 @@ def draft_reply(
 def points_to_make(message: str, facts: MessageFacts, decision: Decision, records: Records) -> list[str]:
     """What the reply may say. It names only what the patient wrote, never what is on their record."""
     points = ["thank you for your message."]
+    if decision.result == Result.REVIEW and needs_a_call(facts):
+        return points + points_about_a_call(facts, records)
     if decision.result == Result.INFO and any(reason.rule == "M1" for reason in decision.message_reasons):
         points.append("Please reply with your full name and date of birth so we can find your record.")
     if decision.result == Result.REVIEW and not facts.requests:
-        points.append("Our team is reviewing your message.")
+        points.append("We received your request. " + NEEDS_REVIEW)
 
     which = "Which medicine do you need? Please send the name if you have it. If not, that's okay."
     if decision.result == Result.INFO and not facts.requests:
         points.append(which)
+    names, change = [], False  # what a person must review
     for request, medicine in zip(facts.requests, decision.medicines):
         named = request.drug if request.drug and is_named(request.drug, message) else "your medicine"
         if medicine.result == Result.PHARMACY:
@@ -123,9 +131,38 @@ def points_to_make(message: str, facts: MessageFacts, decision: Decision, record
                     points.append("If so, please tell us who, and the name of the medicine if you know it.")
                 else:
                     points.append(which)
+        elif decision.result == Result.REVIEW:
+            if request.wants_change:
+                change = True
+            else:
+                names.append(named)
         else:
             points.append(f"Our team is working on your request for {named}.")
+    received = ["to change your medicine"] * change
+    if names:
+        received.append("about " + " and ".join(dict.fromkeys(names)))
+    if received:
+        points.append(f"We received your request {' and '.join(received)}. {NEEDS_REVIEW}")
     return list(dict.fromkeys(points))  # no repeats
+
+
+def needs_a_call(facts: MessageFacts) -> bool:
+    """True if staff should call to triage: any symptom, or a medicine stopped because of one."""
+    return facts.other_symptom or any(r.stopped and r.stopped.reason == "symptoms" for r in facts.requests)
+
+
+def points_about_a_call(facts: MessageFacts, records: Records) -> list[str]:
+    """Tell the patient to expect a call. The phone number itself is never shown."""
+    patients = records.find_patients(facts.from_name, facts.from_date_of_birth)
+    after = "We will decide on next steps after that."
+    if len(patients) == 1 and patients[0].phone:
+        return [
+            "Someone from our care team will call you at the number we have on file to talk about what you mentioned.", after
+        ]
+    return [
+        "Someone from our care team would like to call you to talk about what you mentioned.",
+        "What is the best phone number to reach you?", after,
+    ]
 
 
 def nothing_on_file(request: DrugRequest, facts: MessageFacts, records: Records) -> bool:
@@ -151,10 +188,10 @@ def details_for_staff(facts: MessageFacts, decision: Decision, records: Records)
     return details
 
 
-def unsafe(reply: str, message: str) -> str | None:
+def unsafe(reply: str, message: str, in_review: bool = False) -> str | None:
     """Why this draft can't be used, or None if it passes."""
     text = reply.lower().replace("’", "'")
-    for pattern in UNSAFE_WORDING:
+    for pattern in UNSAFE_WORDING + [SOUNDS_LIKE_YES] * in_review:
         if match := re.search(pattern, text):
             return f'The draft said "{match.group()}"'
     for drug in DRUG_NAMES:
